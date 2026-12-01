@@ -155,3 +155,30 @@
  .about-music{width:170px}
  .about-text{padding:36px 16px 20px;font-size:16px}
 }
+/* Reach page: drawing, headline, form */
+.page-contact .reach-page{max-width:700px;padding:96px 24px 90px;text-align:center}
+.reach-art{display:block;width:clamp(190px,24vw,250px);height:auto;margin:0 auto 22px}
+.page-contact .reach-page h1{font-size:clamp(30px,3.6vw,44px);font-weight:400;line-height:1.12;letter-spacing:-.035em;margin:0 auto 18px;max-width:640px}
+.reach-page h1 strong{font-weight:700;color:#f3f6fa}
+.reach-page h1 em{font-family:Georgia,'Times New Roman',serif;font-weight:400;color:#c8d4e3}
+.reach-sub{font-family:'Gochi Hand',cursive;font-size:19px;line-height:1.35;letter-spacing:.04em;color:#97a6b9;max-width:380px;margin:0 auto 34px}
+.reach-form{display:grid;gap:22px;text-align:left;max-width:390px;margin:0 auto}
+.reach-field{display:grid;gap:6px}
+.reach-field>span{font-size:14px;font-weight:600;color:#eef3f9}
+.reach-field input,.reach-field textarea{width:100%;font:inherit;font-size:15px;color:#eef3f9;background:transparent;border:0;border-bottom:1px solid #8b9db466;border-radius:0;padding:6px 0 9px;outline:none;transition:border-color .2s;resize:vertical}
+.reach-field textarea{min-height:92px;line-height:1.5}
+.reach-field input::placeholder,.reach-field textarea::placeholder{color:#6d7d91}
+.reach-field input:focus,.reach-field textarea:focus{border-color:#c9daf0}
+.reach-field [aria-invalid]{border-color:#f08a8a}
+.reach-trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.reach-send{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:999px;background:#c9daf0;color:#0c1420;font-size:15px;font-weight:600;transition:background .2s,transform .2s;margin-top:4px}
+.reach-send:hover{background:#e1ecf9;transform:translateY(-1px)}
+.reach-send:disabled{opacity:.6;cursor:default;transform:none}
+.reach-send span{transition:transform .2s}.reach-send:hover span{transform:translate(2px,-2px)}
+.reach-status{min-height:1.4em;margin:0;font-size:13px;text-align:center;color:#9fb6d2}
+.reach-status.is-bad{color:#f0a0a0}
+.page-contact .reach-links{flex-direction:row;justify-content:center;flex-wrap:wrap;gap:10px 22px;margin-top:46px}
+.page-contact .reach-links a{display:grid;place-items:center;padding:6px;color:#8b9db4;transition:color .2s,transform .2s}
+.page-contact .reach-links a:hover{color:#fff;transform:translateY(-2px)}
+.page-contact .reach-links svg{width:24px;height:24px;display:block}
+@media(max-width:767px){.page-contact .reach-page{padding:84px 20px 70px}.page-contact .reach-page h1{font-size:29px}.reach-sub{font-size:18px}}
