@@ -40,6 +40,7 @@
       id: "pizik", name: "Pizik", page: "works", role: "Science communicator", when: "2025", scene: "lab",
       line: "Uzbekistan’s first outreach community for hands-on physics. I ran Saturday experiment demos for kids at school.",
       links: [["telegram", "https://t.me/pizik_lab"], ["instagram", "https://www.instagram.com/pizik_lab"]],
+      photos: [["assets/pizik/pizik-1.jpg", "Asadbek showing a young boy a coloured-liquid experiment at a Pizik demo"]],
       motto: "From an apple to people — physics for everyone.",
       text: ["Pizik is a science outreach project that brings hands-on physics experiments to school students across Uzbekistan.",
              "The team has run experiment workshops in every region of Uzbekistan, sparking children’s curiosity about STEM.",
@@ -83,6 +84,28 @@
 
   const scenes = [];
   let seed = 0;
+  /* Photo slider for a popup: swipe or use the arrows; one dot per photo (dots only when there are two or more) */
+  const gallery = a => {
+    const many = a.photos.length > 1;
+    return '<div class="wg' + (many ? " is-many" : "") + '" role="group" aria-roledescription="carousel" aria-label="' + esc(a.name) + ' photos">' +
+      '<div class="wg-track" tabindex="0">' + a.photos.map(([src, alt], i) =>
+        '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="' + (i ? "lazy" : "eager") + '" decoding="async" draggable="false">').join("") + "</div>" +
+      (many ? '<button class="wg-arrow wg-prev" type="button" aria-label="Previous photo">‹</button><button class="wg-arrow wg-next" type="button" aria-label="Next photo">›</button>' +
+        '<div class="wg-dots">' + a.photos.map((_, i) => '<button type="button" aria-label="Photo ' + (i + 1) + '"' + (i ? "" : ' aria-current="true"') + "></button>").join("") + "</div>" : "") +
+      "</div>";
+  };
+  const wireGallery = g => {
+    const track = g.querySelector(".wg-track"), dots = [...g.querySelectorAll(".wg-dots button")];
+    if (!dots.length) return;
+    const go = i => track.scrollTo({ left: Math.max(0, Math.min(dots.length - 1, i)) * track.clientWidth, behavior: "smooth" });
+    const cur = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    track.addEventListener("scroll", () => { const c = cur(); dots.forEach((d, i) => d.toggleAttribute("aria-current", i === c)); g.classList.toggle("at-start", c === 0); g.classList.toggle("at-end", c === dots.length - 1); }, { passive: true });
+    dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
+    g.querySelector(".wg-prev").addEventListener("click", () => go(cur() - 1));
+    g.querySelector(".wg-next").addEventListener("click", () => go(cur() + 1));
+    track.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); go(cur() + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(cur() - 1); } });
+    g.classList.add("at-start");
+  };
   const addScene = (canvas, scene, colors) => scenes.push({ canvas, scene, visible: true, seed: seed++, colors });
 
   grids.forEach(grid => {
@@ -115,7 +138,7 @@
           '<button class="dialog-close" data-close-dialog aria-label="Close">✕</button>' +
           '<span class="eyebrow">' + esc(a.role) + " · " + esc(a.when) + "</span>" +
           '<h2 id="' + dlg + '-title">' + esc(a.name) + "</h2>" +
-          '<div class="work-dialog-stage" aria-hidden="true"><canvas></canvas></div>' +
+          (a.photos ? gallery(a) : '<div class="work-dialog-stage" aria-hidden="true"><canvas></canvas></div>') +
           '<section class="work-dialog-body">' +
           (a.text ? (a.motto ? '<p class="work-dialog-motto">' + esc(a.motto) + "</p>" : "") + a.text.map(p => "<p>" + esc(p) + "</p>").join("")
             : "<h3>What it is</h3>" + a.about.map(p => "<p>" + esc(p) + "</p>").join("") +
@@ -128,7 +151,8 @@
         document.body.appendChild(d);
         const vid = d.querySelector("video");
         if (vid) d.addEventListener("close", () => vid.pause());
-        addScene(d.querySelector("canvas"), a.scene, colors);
+        if (a.photos) wireGallery(d.querySelector(".wg"));
+        else addScene(d.querySelector("canvas"), a.scene, colors);
       } else {
         card.className = "act-card" + (a.featured ? " is-featured" : "");
         card.innerHTML =
