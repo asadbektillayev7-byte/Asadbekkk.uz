@@ -7,6 +7,7 @@
      scene: the name of a drawing function in DRAW (320×200 stage, t = seconds).
      links: [["website" | "telegram" | "instagram", "https://..."], ...] — shown as icons.
      about / did: paragraphs for the popup ("What it is" / "What I did").
+     Or motto + text: a title line and plain paragraphs with no headings.
      video (optional): {title, src, poster, transcript: [lines]}, shown under "What I did".
 
    This script must load BEFORE site.js so site.js can wire up the popups it creates. */
@@ -39,9 +40,10 @@
       id: "pizik", name: "Pizik", page: "works", role: "Science communicator", when: "2025", scene: "lab",
       line: "Uzbekistan’s first outreach community for hands-on physics. I ran Saturday experiment demos for kids at school.",
       links: [["telegram", "https://t.me/pizik_lab"], ["instagram", "https://www.instagram.com/pizik_lab"]],
-      about: ["Pizik brings hands-on physics experiments to school students across Uzbekistan. Its motto: from an apple to people — physics for everyone.",
-              "The team has run experiment workshops in all 14 regions for 3.5K+ students, and its experiment videos have reached around 3 million views."],
-      did: ["As a science communicator, I led physics demos at my school on Saturdays, showing kids experiments up close and explaining the physics behind them."],
+      motto: "From an apple to people — physics for everyone.",
+      text: ["Pizik is a science outreach project that brings hands-on physics experiments to school students across Uzbekistan.",
+             "The team has run experiment workshops in every region of Uzbekistan, sparking children’s curiosity about STEM.",
+             "As a science communicator, I led demos at elementary schools, showing kids experiments up close and making science close enough to touch."],
     },
     {
       id: "ksu", name: "Karshi State University", page: "works", role: "Lab assistant · Physics", when: "2025 – 26", scene: "film",
@@ -114,8 +116,10 @@
           '<span class="eyebrow">' + esc(a.role) + " · " + esc(a.when) + "</span>" +
           '<h2 id="' + dlg + '-title">' + esc(a.name) + "</h2>" +
           '<div class="work-dialog-stage" aria-hidden="true"><canvas></canvas></div>' +
-          '<section class="work-dialog-body"><h3>What it is</h3>' + a.about.map(p => "<p>" + esc(p) + "</p>").join("") +
-          "<h3>What I did</h3>" + a.did.map(p => "<p>" + esc(p) + "</p>").join("") +
+          '<section class="work-dialog-body">' +
+          (a.text ? (a.motto ? '<p class="work-dialog-motto">' + esc(a.motto) + "</p>" : "") + a.text.map(p => "<p>" + esc(p) + "</p>").join("")
+            : "<h3>What it is</h3>" + a.about.map(p => "<p>" + esc(p) + "</p>").join("") +
+              "<h3>What I did</h3>" + a.did.map(p => "<p>" + esc(p) + "</p>").join("")) +
           (a.video ? "<h3>" + esc(a.video.title) + "</h3>" +
             '<video class="work-dialog-video" controls playsinline preload="none" poster="' + esc(a.video.poster) + '" src="' + esc(a.video.src) + '"></video>' +
             '<details class="work-dialog-transcript"><summary>Transcript</summary>' + a.video.transcript.map(p => "<p>" + esc(p) + "</p>").join("") + "</details>" : "") +
