@@ -271,69 +271,33 @@
 
     /* Pizik — a lab bench with three of its experiments: fire foam, tornado in a bottle, a balloon and hot air */
     lab(g, t) {
-      g.strokeStyle = C.line; g.lineWidth = 1.2; g.beginPath(); g.moveTo(14, 168); g.lineTo(306, 168); g.stroke();
-
-      /* 1 · Fire foam: gas-filled soap foam on an open palm burns for a moment */
-      const fc = t % 5, foam = clamp(fc / 1.2, 0, 1), burning = fc > 1.6 && fc < 3.6, hx = 62;
-      g.strokeStyle = C.fg; g.lineWidth = 1.4; g.fillStyle = C.card;
-      g.save(); g.translate(hx + 22, 150); g.rotate(-0.75); rr(g, -4.5, -26, 9, 30, 4.5); g.fill(); g.stroke(); g.restore(); /* thumb (drawn first so the palm covers its base) */
-      rr(g, hx - 24, 128, 48, 40, 14); g.fill(); g.stroke();                          /* palm */
-      [[-17, 34], [-6, 40], [5, 38], [15, 30]].forEach(([dx, len]) => {               /* four fingers */
-        rr(g, hx + dx - 4.5, 130 - len, 9, len + 6, 4.5); g.fill(); g.stroke(); });
-      g.fillStyle = C.card; g.fillRect(hx - 22, 126, 44, 8);                          /* clean palm edge */
-      const foamR = burning ? Math.max(0, 1 - (fc - 1.6) / 0.35) : foam;
-      if (foamR > 0.02) for (let i = 0; i < 8; i++) {
-        const bx = hx - 13 + (i % 4) * 8.5 + (i > 3 ? 4 : 0), by = 140 - (i > 3 ? 7 : 0), r = (3.5 + (i % 3) * 1.2) * foamR;
-        g.strokeStyle = C.dim; g.lineWidth = 1; g.beginPath(); g.arc(bx, by, r, 0, 7); g.stroke(); }
-      if (burning) {
-        const k = Math.sin(((fc - 1.6) / 2) * Math.PI);
-        const glow = g.createRadialGradient(hx, 120, 4, hx, 112, 60 * k + 1);
-        glow.addColorStop(0, "rgba(242,160,70," + (0.35 * k).toFixed(2) + ")"); glow.addColorStop(1, "rgba(242,160,70,0)");
-        g.fillStyle = glow; g.fillRect(hx - 64, 50, 128, 100);
-        for (let f = 0; f < 6; f++) {
-          const x0 = hx - 16 + f * 6.5, hgt = (52 + 22 * Math.sin(t * 11 + f * 2.1)) * k, sway = Math.sin(t * 8 + f * 1.7) * 6 * k;
-          g.fillStyle = f % 2 ? "rgba(242,180,90,0.8)" : "rgba(240,110,55,0.65)";
-          g.beginPath(); g.moveTo(x0 - 8, 142); g.quadraticCurveTo(x0 - 7 + sway, 142 - hgt * 0.55, x0 + sway * 1.5, 142 - hgt);
-          g.quadraticCurveTo(x0 + 7 + sway, 142 - hgt * 0.55, x0 + 8, 142); g.closePath(); g.fill();
-        }
-        g.fillStyle = "rgba(255,236,190," + (0.7 * k).toFixed(2) + ")"; g.beginPath(); g.ellipse(hx, 136, 14 * k, 6 * k, 0, 0, 7); g.fill();
-      }
-      txt(g, "FIRE FOAM", hx, 186, 8, burning ? C.warm : C.dim, "center");
-
-      /* 2 · Tornado in a bottle: two bottles neck to neck, water spins down through the neck */
-      const cx = 160, cyc = (t % 7) / 7, upper = 1 - cyc;
-      const shape = (top, bot, down) => { const p = new Path2D();
-        if (down) { p.moveTo(cx - 20, top); p.lineTo(cx + 20, top); p.lineTo(cx + 20, bot - 24); p.quadraticCurveTo(cx + 20, bot - 12, cx + 5, bot - 6); p.lineTo(cx + 5, bot); p.lineTo(cx - 5, bot); p.lineTo(cx - 5, bot - 6); p.quadraticCurveTo(cx - 20, bot - 12, cx - 20, bot - 24); }
-        else { p.moveTo(cx - 5, top); p.lineTo(cx + 5, top); p.lineTo(cx + 5, top + 6); p.quadraticCurveTo(cx + 20, top + 12, cx + 20, top + 24); p.lineTo(cx + 20, bot); p.lineTo(cx - 20, bot); p.lineTo(cx - 20, top + 24); p.quadraticCurveTo(cx - 20, top + 12, cx - 5, top + 6); }
-        p.closePath(); return p; };
-      const topB = shape(30, 98, true), botB = shape(106, 168, false);
-      /* water in the upper bottle rests on the neck; the lower bottle fills from the bottom */
-      g.save(); g.clip(topB); g.fillStyle = "rgba(184,204,233,0.22)"; const uh = 60 * upper; g.fillRect(cx - 21, 99 - uh, 42, uh); g.restore();
-      g.save(); g.clip(botB); g.fillStyle = "rgba(184,204,233,0.22)"; const lh = 54 * cyc; g.fillRect(cx - 21, 169 - lh, 42, lh); g.restore();
-      if (upper > 0.06) {                                                              /* the vortex funnel */
-        const surf = 99 - 60 * upper;
-        g.save(); g.clip(topB); g.strokeStyle = C.accent; g.lineWidth = 1.1;
-        for (let i = 0; i < 7; i++) { const u = i / 6, yy = lerp(surf + 3, 93, u), rx = lerp(17, 2.5, u) * Math.min(1, upper * 2), ph = t * 10 + i * 0.9;
-          g.beginPath(); g.ellipse(cx, yy, rx, 1.8 + 1.2 * (1 - u), 0, ph % 6.283, (ph % 6.283) + 3.8); g.stroke(); }
-        g.restore();
-        g.fillStyle = C.accent; g.fillRect(cx - 1.2, 98, 2.4, 10);
-        for (let d = 0; d < 3; d++) { const dy = 110 + ((t * 60 + d * 12) % (Math.max(8, 52 - 54 * cyc))); g.beginPath(); g.arc(cx + Math.sin(t * 5 + d) * 1.5, dy, 1.3, 0, 7); g.fill(); }
-      }
-      g.strokeStyle = C.fg; g.lineWidth = 1.4; g.stroke(topB); g.stroke(botB);
-      g.fillStyle = C.dim; g.fillRect(cx - 7, 97, 14, 9);
-      txt(g, "VORTEX", cx, 186, 8, upper > 0.06 ? C.accent : C.dim, "center");
-
-      /* 3 · Hot air: warming the bottle makes the air expand and inflates the balloon */
-      const bx = 258, heat = 0.5 + 0.5 * Math.sin(t * 1.3), r = 9 + 15 * heat;
-      const bot = new Path2D(); bot.moveTo(bx - 6, 98); bot.lineTo(bx - 6, 106); bot.quadraticCurveTo(bx - 22, 112, bx - 22, 126); bot.lineTo(bx - 22, 168); bot.lineTo(bx + 22, 168); bot.lineTo(bx + 22, 126); bot.quadraticCurveTo(bx + 22, 112, bx + 6, 106); bot.lineTo(bx + 6, 98);
-      g.save(); g.clip(bot); g.fillStyle = "rgba(242,180,90," + (0.1 + 0.2 * heat).toFixed(2) + ")"; g.fillRect(bx - 23, 138, 46, 31); g.restore();
-      g.strokeStyle = C.fg; g.lineWidth = 1.4; g.stroke(bot);
-      for (let i = 0; i < 3; i++) { const x = bx - 11 + i * 11, rise = (t * 18 + i * 9) % 26;
-        g.strokeStyle = "rgba(242,180,90," + ((0.2 + 0.55 * heat) * (1 - rise / 26)).toFixed(2) + ")"; g.lineWidth = 1.2;
-        g.beginPath(); g.moveTo(x, 162 - rise); g.quadraticCurveTo(x + 3, 158 - rise, x, 154 - rise); g.stroke(); }
-      g.fillStyle = C.accent; g.beginPath(); g.ellipse(bx, 97 - r * 1.05, r * 0.88, r * 1.05, 0, 0, 7); g.fill();
-      g.beginPath(); g.moveTo(bx - 5.5, 99); g.lineTo(bx + 5.5, 99); g.lineTo(bx + 2.5, 95); g.lineTo(bx - 2.5, 95); g.fill();
-      txt(g, "HOT AIR", bx, 186, 8, C.dim, "center");
+      /* Pizik — three kitchen-table experiments: balloon on a bottle, density tower, glass + card */
+      const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const ln = (pts, col, w) => { g.strokeStyle = col; g.lineWidth = w || 2; g.lineJoin = g.lineCap = "round"; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
+      ln([[16, 158], [304, 158]], C.line, 2);
+      /* 1 · balloon blows itself up on a bottle */
+      const c1 = (t % 6) / 6, inf = ease(clamp((c1 - .12) / .6, 0, 1)) * (c1 > .9 ? 1 - (c1 - .9) / .1 : 1), bx = 62;
+      ln([[bx - 15, 158], [bx - 15, 112], [bx - 6, 100], [bx - 6, 90], [bx + 6, 90], [bx + 6, 100], [bx + 15, 112], [bx + 15, 158], [bx - 15, 158]], C.fg);
+      g.fillStyle = "rgba(229,231,229,.1)"; g.fillRect(bx - 14, 138, 28, 19);
+      for (let i = 0; i < 4; i++) { const k = (t * 1.3 + i * .25) % 1; g.strokeStyle = C.dim; g.lineWidth = 1; g.beginPath(); g.arc(bx - 8 + i * 5, 154 - k * 18, 1.5, 0, 7); g.stroke(); }
+      const rx = 7 + inf * 14, ry = 8 + inf * 19; g.fillStyle = C.accent; g.beginPath(); g.ellipse(bx, 88 - ry, rx, ry, 0, 0, 7); g.fill(); g.fillRect(bx - 5, 84, 10, 6);
+      txt(g, "BALLOON", bx, 176, 9, C.accent, "center");
+      /* 2 · density tower: honey, water, oil, and a drop sinking through */
+      const gx = 134, gw = 52, c2 = (t % 4.5) / 4.5, px = gx + gw / 2;
+      [["rgba(242,180,90,.55)", 138, 157], ["rgba(111,158,224,.42)", 116, 138], ["rgba(242,214,90,.2)", 96, 116]].forEach(([col, a, b]) => { g.fillStyle = col; g.fillRect(gx + 3, a, gw - 6, b - a); });
+      ln([[gx, 84], [gx + 4, 158], [gx + gw - 4, 158], [gx + gw, 84]], C.fg);
+      const dy = c2 < .2 ? 64 + c2 / .2 * 32 : c2 < .55 ? 96 + (c2 - .2) / .35 * 20 : c2 < .8 ? 116 + (c2 - .55) / .25 * 18 : 134;
+      g.fillStyle = "#e06a5a"; g.beginPath(); g.arc(px, dy, 3.6, 0, 7); g.fill();
+      g.beginPath(); g.ellipse(px, 30, 5.5, 7.5, 0, 0, 7); g.fill(); ln([[px - 2.3, 36], [px - 1.3, 58], [px + 1.3, 58], [px + 2.3, 36]], C.fg, 1.5);
+      txt(g, "DENSITY", px, 176, 9, C.warm, "center");
+      /* 3 · glass + card flips upside down, the water stays in */
+      const c3 = (t % 6) / 6, flip = ease(clamp((c3 - .25) / .25, 0, 1)) * (c3 > .85 ? 1 - ease((c3 - .85) / .15) : 1);
+      g.save(); g.translate(258, 116); g.rotate(flip * Math.PI);
+      g.fillStyle = "rgba(111,158,224,.42)"; g.fillRect(-19, -28, 38, 54);
+      ln([[-22, -31], [-19, 28], [19, 28], [22, -31]], C.fg);
+      g.fillStyle = "#e9e4d6"; g.fillRect(-29, -35, 58, 3.5);
+      g.restore();
+      txt(g, "GLASS + CARD", 258, 176, 9, C.dim, "center");
     },
 
     /* Karshi State University — a thin film growing in a vacuum chamber, then a scan */
