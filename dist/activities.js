@@ -64,8 +64,10 @@
     },
     {
       id: "mountains", name: "Mountains", page: "personal", role: "Hiking", when: "2025 – now", featured: true, scene: "peak",
-      line: "10+ peaks, ~120 km across Uzbekistan and Kyrgyzstan. Summited Hazrati Sultan (4,643 m), Uzbekistan’s highest.",
+      line: "",
       links: [],
+      photos: [["assets/hiking/hike-1.jpg", "Asadbek giving a thumbs-up on a rocky mountain slope"],
+               ["assets/hiking/hike-2.jpg", "Two friends walking a green mountain trail under a cloudy sky"]],
     },
   ];
 
@@ -91,7 +93,7 @@
     const many = a.photos.length > 1;
     return '<div class="wg' + (many ? " is-many" : "") + '" role="group" aria-roledescription="carousel" aria-label="' + esc(a.name) + ' photos">' +
       '<div class="wg-track" tabindex="0">' + a.photos.map(([src, alt], i) =>
-        '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="' + (i ? "lazy" : "eager") + '" decoding="async" draggable="false">').join("") + "</div>" +
+        '<div class="wg-slide" style="--wg-bg:url(\'' + esc(src) + '\')"><img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="' + (i ? "lazy" : "eager") + '" decoding="async" draggable="false"></div>').join("") + "</div>" +
       (many ? '<button class="wg-arrow wg-prev" type="button" aria-label="Previous photo">‹</button><button class="wg-arrow wg-next" type="button" aria-label="Next photo">›</button>' +
         '<div class="wg-dots">' + a.photos.map((_, i) => '<button type="button" aria-label="Photo ' + (i + 1) + '"' + (i ? "" : ' aria-current="true"') + "></button>").join("") + "</div>" : "") +
       "</div>";
@@ -107,6 +109,39 @@
     g.querySelector(".wg-next").addEventListener("click", () => go(cur() + 1));
     track.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); go(cur() + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(cur() - 1); } });
     g.classList.add("at-start");
+  };
+  /* Like (white heart, remembered on this device) and share, under the photo or video */
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.5 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.7 3.4 4.5 6.9-1.7 4.8-9.3 9.4-9.3 9.4Z"/></svg>';
+  const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg>';
+  const actionBar = a =>
+    '<div class="work-actions">' +
+      '<button class="wa-like" type="button" aria-pressed="false" aria-label="Like ' + esc(a.name) + '"><span class="wa-ico">' + HEART + '</span><span class="wa-label">Like</span></button>' +
+      '<span class="wa-share-wrap"><span class="wa-toast" role="status" aria-live="polite"></span><button class="wa-share" type="button" aria-label="Share ' + esc(a.name) + '">' + SHARE + "</button></span>" +
+    "</div>";
+  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+  const wireActions = (d, a) => {
+    const like = d.querySelector(".wa-like"), share = d.querySelector(".wa-share"), toast = d.querySelector(".wa-toast"), key = "liked-" + a.id;
+    const setLiked = (on, burst) => {
+      like.setAttribute("aria-pressed", String(on)); like.querySelector(".wa-label").textContent = on ? "Liked" : "Like";
+      store.set(key, on ? "1" : null);
+      if (on && burst) { like.classList.remove("is-burst"); void like.offsetWidth; like.classList.add("is-burst"); }
+    };
+    setLiked(store.get(key) === "1", false);
+    like.addEventListener("click", () => setLiked(like.getAttribute("aria-pressed") !== "true", true));
+    /* Double-click / double-tap the photo to like, like Instagram */
+    const media = d.querySelector(".wg, .work-dialog-stage");
+    if (media) media.addEventListener("dblclick", () => {
+      setLiked(true, true);
+      const big = document.createElement("span"); big.className = "wa-big"; big.innerHTML = HEART; media.appendChild(big);
+      setTimeout(() => big.remove(), 900);
+    });
+    let tt;
+    const say = msg => { toast.textContent = msg; toast.classList.add("is-on"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("is-on"), 1600); };
+    share.addEventListener("click", async () => {
+      const url = location.origin + location.pathname + "#" + a.id;
+      if (navigator.share) { try { await navigator.share({ title: a.name + " — Asadbek", url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+      try { await navigator.clipboard.writeText(url); say("Link copied"); } catch (e) { say(url); }
+    });
   };
   const addScene = (canvas, scene, colors) => scenes.push({ canvas, scene, visible: true, seed: seed++, colors });
 
@@ -143,8 +178,10 @@
           (a.photos ? gallery(a)
             : a.video ? '<video class="work-dialog-video work-dialog-media" controls playsinline preload="metadata" poster="' + esc(a.video.poster) + '" src="' + esc(a.video.src) + '" aria-label="' + esc(a.name + " " + a.video.title.toLowerCase()) + '"></video>'
             : '<div class="work-dialog-stage" aria-hidden="true"><canvas></canvas></div>') +
+          actionBar(a) +
           '<section class="work-dialog-body">' +
-          (a.text ? (a.motto ? '<p class="work-dialog-motto">' + esc(a.motto) + "</p>" : "") + a.text.map(p => "<p>" + esc(p) + "</p>").join("")
+          (a.text ? (a.motto ? '<p class="work-dialog-motto">' + esc(a.motto) + "</p>" : "") +
+              a.text.map((p, i) => i ? "<p>" + esc(p) + "</p>" : '<p class="work-caption"><b>asadbek</b> ' + esc(p) + "</p>").join("")
             : "<h3>What it is</h3>" + a.about.map(p => "<p>" + esc(p) + "</p>").join("") +
               "<h3>What I did</h3>" + a.did.map(p => "<p>" + esc(p) + "</p>").join("")) +
           (a.video ? '<details class="work-dialog-transcript"><summary>Transcript</summary>' + a.video.transcript.map(p => "<p>" + esc(p) + "</p>").join("") + "</details>" : "") +
@@ -153,17 +190,26 @@
         document.body.appendChild(d);
         const vid = d.querySelector("video");
         if (vid) d.addEventListener("close", () => vid.pause());
+        wireActions(d, a);
         if (a.photos) wireGallery(d.querySelector(".wg"));
         else if (!a.video) addScene(d.querySelector("canvas"), a.scene, colors);
       } else {
         card.className = "act-card" + (a.featured ? " is-featured" : "");
         card.innerHTML =
-          '<div class="act-stage"><canvas aria-hidden="true"></canvas><span class="act-when">' + esc(a.when) + "</span></div>" +
-          '<div class="act-info"><p class="act-role">' + esc(a.role) + '</p><h3 class="act-name">' + esc(a.name) + '</h3><p class="act-line">' + esc(a.line) + "</p>" + iconLinks(a, "act-icons") + "</div>";
+          '<div class="act-stage' + (a.photos ? " has-photos" : "") + '">' + (a.photos ? gallery(a) : '<canvas aria-hidden="true"></canvas>') + '<span class="act-when">' + esc(a.when) + "</span></div>" +
+          '<div class="act-info"><p class="act-role">' + esc(a.role) + '</p><h3 class="act-name">' + esc(a.name) + "</h3>" + (a.line ? '<p class="act-line">' + esc(a.line) + "</p>" : "") + iconLinks(a, "act-icons") + "</div>";
+        if (a.photos) wireGallery(card.querySelector(".wg"));
       }
       grid.appendChild(card);
-      addScene(card.querySelector(".project-art canvas, .act-stage canvas"), a.scene, colors);
+      const sceneCanvas = card.querySelector(".project-art canvas, .act-stage canvas");
+      if (sceneCanvas) addScene(sceneCanvas, a.scene, colors);
     });
+  });
+  /* A shared link like works.html#pizik opens that popup */
+  window.addEventListener("load", () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const card = id && document.querySelector('.act-pcard[data-open-dialog="work-' + CSS.escape(id) + '"]');
+    if (card) setTimeout(() => card.click(), 300);
   });
   /* Icon links inside a card open the site, not the popup */
   document.querySelectorAll(".act-pcard .act-icons a").forEach(a => a.addEventListener("click", e => e.stopPropagation()));

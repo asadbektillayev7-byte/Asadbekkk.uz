@@ -91,7 +91,17 @@
 .wg{position:relative;margin-bottom:26px;border-radius:10px;overflow:hidden;background:#0b0d0d}
 .wg-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/3;outline:none}
 .wg-track::-webkit-scrollbar{display:none}
-.wg-track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;display:block;user-select:none}
+.wg-slide{position:relative;flex:0 0 100%;width:100%;height:100%;scroll-snap-align:center;overflow:hidden}
+.wg-slide::before{content:"";position:absolute;inset:-30px;background:var(--wg-bg) center/cover;filter:blur(26px) brightness(.55);transform:scale(1.1)}
+.wg-track img{position:relative;width:100%;height:100%;object-fit:cover;display:block;user-select:none}
+/* Hiking card: portrait photos shown whole, Telegram-style blurred sides */
+.act-stage.has-photos{aspect-ratio:auto}
+.act-stage.has-photos .wg{margin:0;border-radius:0}
+.act-stage.has-photos .wg-track{aspect-ratio:16/10}
+.act-stage.has-photos .wg-track img{object-fit:contain}
+.act-stage.has-photos .act-when{z-index:2}
+.wg-dots button{position:relative}
+.wg-dots button::after{content:"";position:absolute;inset:-7px}
 .wg-dots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;padding:5px 8px;border-radius:99px;background:#0000004d;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .wg-dots button{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:#ffffff80;cursor:pointer;transition:background .2s,transform .2s}
 .wg-dots button[aria-current]{background:#fff;transform:scale(1.25)}
@@ -197,3 +207,48 @@
 .page-contact .reach-links a:hover{color:#fff;transform:translateY(-2px)}
 .page-contact .reach-links svg{width:24px;height:24px;display:block}
 @media(max-width:767px){.page-contact .reach-page{padding:84px 20px 70px}.page-contact .reach-page h1{font-size:29px}.reach-sub{font-size:18px}}
+
+/* About me placeholder until the bio is written */
+.about-text .about-soon{font-style:italic;color:#8b9db4}
+/* Reading: insights for the selected book, right under the shelf */
+.page-reading .book-insights-inline{max-width:720px;margin:34px auto 0;padding:0 24px 80px}
+.page-reading .bi-label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8b9db4;margin:0 0 10px}
+.page-reading .bi-text{font-size:17px;line-height:1.75;color:#dfe7f1;margin:0;white-space:pre-line}
+.page-reading .bi-text.insights-pending{font-style:italic;color:#8b9db4}
+.page-reading .book-insights-inline.is-in{animation:bi-in .45s ease both}
+@keyframes bi-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.page-reading .book-insights-inline.is-in{animation:none}}
+/* Works popups as a side panel that slides in from the right */
+.work-dialog,.project-dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(600px,100vw);height:100dvh;max-height:100dvh;max-width:none;border:0;border-left:1px solid #ffffff1f;border-radius:0;padding:56px 36px 40px;overflow-y:auto;overscroll-behavior:contain;background:#0d1117;box-shadow:-30px 0 80px #0009}
+.work-dialog.work-dialog-wide{width:min(920px,100vw)}
+.work-dialog[open],.project-dialog[open]{animation:side-in .42s cubic-bezier(.2,.8,.2,1)}
+.work-dialog::backdrop,.project-dialog::backdrop{background:#0006;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.work-dialog[open]::backdrop,.project-dialog[open]::backdrop{animation:work-backdrop-in .35s ease-out}
+@keyframes side-in{from{transform:translateX(100%)}to{transform:none}}
+.work-dialog .dialog-close,.project-dialog .dialog-close{position:sticky;top:0;float:right;margin:-40px -16px 0 0;z-index:3}
+@media (prefers-reduced-motion:reduce){.work-dialog[open],.project-dialog[open]{animation:none}}
+@media(max-width:767px){.work-dialog,.project-dialog{width:100vw;padding:52px 20px 32px;border-left:0}}
+/* Like + share bar (Instagram-style), then the caption */
+.work-dialog .wg,.work-dialog .work-dialog-stage,.work-dialog .work-dialog-media{margin-bottom:10px}
+.work-actions{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
+.work-actions button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 10px 0 6px;border-radius:99px;color:#e5ecf4;font-size:14px;transition:background .2s,transform .15s}
+.work-actions button:hover{background:#ffffff12}
+.work-actions button:active{transform:scale(.9)}
+.work-actions svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wa-share{width:40px;justify-content:center;padding:0!important}.wa-share svg{width:21px;height:21px}
+.wa-ico{position:relative;display:grid;place-items:center}
+.wa-like[aria-pressed=true] svg{fill:#fff;stroke:#fff}
+.wa-like.is-burst .wa-ico svg{animation:wa-pop .45s ease}
+.wa-like.is-burst .wa-ico::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #fff;animation:wa-ring .55s ease-out forwards}
+.wa-like.is-burst .wa-ico::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:transparent;box-shadow:0 -16px #fff,11px -11px #fffc,16px 0 #fff,11px 11px #fffc,0 16px #fff,-11px 11px #fffc,-16px 0 #fff,-11px -11px #fffc;animation:wa-dots .6s ease-out forwards}
+@keyframes wa-pop{0%{transform:scale(.3)}55%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes wa-ring{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+@keyframes wa-dots{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.wa-share-wrap{position:relative}
+.wa-toast{position:absolute;right:0;bottom:calc(100% + 6px);white-space:nowrap;font-size:11px;font-weight:500;padding:4px 8px;border-radius:6px;background:#f2f5f9;color:#0d1117;opacity:0;transform:translateY(4px);transition:.18s;pointer-events:none}
+.wa-toast.is-on{opacity:1;transform:none}
+.wa-big{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:4;animation:wa-big .9s ease forwards}
+.wa-big svg{width:88px;height:88px;fill:#fff;stroke:none;filter:drop-shadow(0 8px 24px #0008)}
+@keyframes wa-big{0%{opacity:0;transform:scale(.2) rotate(-15deg)}18%{opacity:1;transform:scale(1.2) rotate(8deg)}35%{transform:scale(1) rotate(0)}75%{opacity:1}100%{opacity:0}}
+.work-dialog-body .work-caption b{color:#fff;font-weight:600;margin-right:2px}
+.work-dialog-body .work-dialog-motto{margin-top:0}

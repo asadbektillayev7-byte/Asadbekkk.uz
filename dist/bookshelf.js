@@ -42,10 +42,11 @@
     const status = document.getElementById('book-status');
     const note = document.getElementById('book-note');
     const counter = document.getElementById('book-counter');
+    const insightsBox = document.getElementById('book-insights');
+    const insightsText = document.getElementById('book-insights-text');
     const live = document.getElementById('book-live');
     const previous = document.getElementById('book-prev');
     const next = document.getElementById('book-next');
-    const dialog = document.getElementById('book-detail-dialog');
     const buttons = [];
     const track = document.createElement('div');
     track.className = 'book-shelf-track';
@@ -169,7 +170,12 @@
       if (title) title.textContent = book.sample ? `Book ${String(selectedIndex + 1).padStart(2, '0')} · cover placeholder` : book.title;
       if (author) author.textContent = book.sample ? 'A space for a book I’ve read.' : book.author;
       if (status) status.textContent = book.status === 'reading' ? 'Reading now' : 'Finished';
-      if (note) note.textContent = isSample ? 'Sample covers for now. My books and notes are coming soon.' : 'Open the selected cover for my insights.';
+      if (note) note.textContent = isSample ? 'Sample covers for now. My books and notes are coming soon.' : 'My insights for this book are below.';
+      if (insightsText) {
+        insightsText.textContent = book.insights || 'Coming soon.';
+        insightsText.classList.toggle('insights-pending', !book.insights);
+        if (insightsBox) { insightsBox.classList.remove('is-in'); void insightsBox.offsetWidth; insightsBox.classList.add('is-in'); }
+      }
       if (counter) counter.textContent = `${String(selectedIndex + 1).padStart(2, '0')} / ${String(books.length).padStart(2, '0')}`;
       if (announce && live) live.textContent = book.sample ? `Sample book ${selectedIndex + 1} selected. Its real title has not been added yet.` : `${book.title}${book.author ? ` by ${book.author}` : ''} selected.`;
       if (focus) buttons[selectedIndex].focus({ preventScroll: true });
@@ -180,38 +186,12 @@
 
     function bookLabel(book, index, active) {
       const name = book.sample ? `Sample book ${index + 1}` : `${book.title}${book.author ? ` by ${book.author}` : ''}`;
-      return `${name}. ${book.status === 'reading' ? 'Reading now' : 'Finished'}. ${active ? 'Cover selected. Open my insights.' : 'Show cover.'}`;
+      return `${name}. ${book.status === 'reading' ? 'Reading now' : 'Finished'}. ${active ? 'Cover selected. My insights are below.' : 'Show cover.'}`;
     }
 
-    function openBook(opener) {
-      if (!dialog || typeof dialog.showModal !== 'function') return;
-      const book = books[selectedIndex];
-      const fields = {
-        'book-detail-title': book.sample ? `Book ${String(selectedIndex + 1).padStart(2, '0')} — a place on the shelf` : book.title,
-        'book-detail-author': book.sample ? 'Title and author to add' : book.author,
-        'book-detail-notes': book.insights || 'Coming soon.'
-      };
-      Object.entries(fields).forEach(([id, value]) => {
-        const target = document.getElementById(id);
-        if (target) target.textContent = value;
-      });
-      const notes = document.getElementById('book-detail-notes');
-      if (notes) notes.classList.toggle('insights-pending', !book.insights);
-      const source = document.getElementById('book-detail-source');
-      if (source) {
-        const validSource = typeof book.source === 'string' && /^https:\/\//.test(book.source);
-        source.hidden = !validSource;
-        if (validSource) source.href = book.source;
-        else source.removeAttribute('href');
-      }
-      if (!dialog.open) {
-        dialog.showModal();
-        document.body.classList.add('dialog-open');
-      }
-      dialog.addEventListener('close', () => {
-        document.body.classList.toggle('dialog-open', Boolean(document.querySelector('dialog[open]')));
-        opener.focus({ preventScroll: true });
-      }, { once: true });
+    /* Clicking the open cover brings its insights (shown below the shelf) into view */
+    function openBook() {
+      if (insightsBox) insightsBox.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
     }
 
     if (previous) previous.addEventListener('click', () => selectBook((selectedIndex - 1 + books.length) % books.length, false, true));

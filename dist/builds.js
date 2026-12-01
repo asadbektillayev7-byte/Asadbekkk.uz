@@ -37,6 +37,9 @@
     [23, "HueHunter", "Click a color, the webcam tracks it.", "body", "23-huehunter", "huehunter"],
     [24, "PinPoint", "Datasheet answers with the exact page.", "ai", "24-pinpoint", "pinpoint"],
     [25, "HexHound", "Sniffs out what hides in firmware bytes.", "signals", "25-hexhound", "hexhound"],
+    [26, "HitRate", "Watch a CPU cache hit, miss and evict.", "signals", "26-hitrate", "hitrate"],
+    [27, "FlagSight", "Spell words with your arms on webcam.", "body", "27-flagsight", "flagsight"],
+    [28, "DitDah", "Tap Morse on the spacebar, AI taps back.", "signals", "28-ditdah", "ditdah"],
   ];
   const GROUPS = [["all", "All"], ["body", "Body"], ["ai", "Local AI"], ["signals", "Signals"]];
   const GH = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
@@ -390,6 +393,89 @@
       txt(g, "ENTROPY", 28, 156, 7, C.faint);
       for (let i = 0; i < 24; i++) { const e = [0.3, 0.6, 0.62, 0.6, 0.05, 0.3, 0.95, 0.9, 0.05][Math.floor(i / 3)] || 0.5; g.fillStyle = e > 0.85 ? C.warm : e > 0.5 ? C.fg : e > 0.2 ? C.dim : C.faint; const h = 4 + e * 16; g.fillRect(72 + i * 9.2, 162 - h, 6.5, h); }
       txt(g, "magic 7A 3C E1 01", 28, 178, 8, C.warm); txt(g, "CRC32 ✓ valid", 292, 178, 8, C.accent, "right");
+    },
+    hitrate(g, t) {
+      /* addresses stream in, split into tag | set | offset, land in a 4-set × 2-way cache */
+      const seq = [0x0EC, 0x0E4, 0x1A8, 0x0EC, 0x2B0, 0x1A8, 0x3E4, 0x0E4], step = Math.floor(t / 0.9), k = (t / 0.9) % 1;
+      const ways = [[null, null], [null, null], [null, null], [null, null]], age = [[0, 0], [0, 0], [0, 0], [0, 0]];
+      let hits = 0, res = "";
+      for (let i = 0; i <= step % seq.length; i++) {
+        const a = seq[i], set = (a >> 4) & 3, tag = a >> 6, w = ways[set];
+        age[set] = age[set].map(x => x + 1);
+        let at = w.indexOf(tag);
+        if (at >= 0) { hits++; res = "HIT"; }
+        else { at = w.indexOf(null); res = at >= 0 ? "MISS" : "EVICT"; if (at < 0) at = age[set][0] > age[set][1] ? 0 : 1; w[at] = tag; }
+        age[set][at] = 0; if (i === step % seq.length) ways.last = [set, at];
+      }
+      const a = seq[step % seq.length], bits = a.toString(2).padStart(12, "0");
+      txt(g, "0x" + a.toString(16).toUpperCase().padStart(3, "0"), 20, 44, 11, C.fg);
+      [[0, 6, "TAG", C.dim], [6, 8, "SET", C.accent], [8, 12, "OFFSET", C.faint]].forEach(([s0, s1, label, col]) => {
+        const x0 = 90 + s0 * 15; txt(g, bits.slice(s0, s1).split("").join(" "), x0, 44, 10, col);
+        g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, 54); g.lineTo(x0 + (s1 - s0) * 15 - 6, 54); g.stroke(); txt(g, label, x0, 64, 7, col);
+      });
+      const [ls, lw] = ways.last, resCol = res === "HIT" ? C.accent : C.warm;
+      for (let s2 = 0; s2 < 4; s2++) {
+        txt(g, "SET " + s2, 20, 92 + s2 * 22, 8, s2 === ls ? C.accent : C.faint);
+        for (let w2 = 0; w2 < 2; w2++) {
+          const x = 64 + w2 * 74, y = 83 + s2 * 22, on = s2 === ls && w2 === lw;
+          rr(g, x, y, 68, 18, 3); g.fillStyle = on ? (res === "HIT" ? "rgba(184,204,233,0.18)" : "rgba(242,180,90,0.16)") : "transparent"; g.fill();
+          g.strokeStyle = on ? resCol : C.line; g.lineWidth = 1; g.stroke();
+          const tag = ways[s2][w2]; txt(g, tag == null ? "—" : "tag " + tag.toString(16).toUpperCase(), x + 8, y + 9, 8, tag == null ? C.faint : C.fg);
+          g.fillStyle = C.faint; g.fillRect(x + 48, y + 7, Math.max(2, 14 - age[s2][w2] * 3), 3);
+        }
+      }
+      g.globalAlpha = Math.min(1, k * 4); txt(g, res, 290, 100, 14, resCol, "right"); g.globalAlpha = 1;
+      const n = step % seq.length + 1; txt(g, "HIT RATE " + Math.round(hits / n * 100) + "%", 290, 130, 9, C.fg, "right");
+      txt(g, "AMAT " + (1 + (1 - hits / n) * 100).toFixed(0) + " cyc", 290, 146, 8, C.dim, "right");
+      txt(g, "LRU · 4 sets × 2 ways", 20, 182, 8, C.faint);
+    },
+    flagsight(g, t) {
+      /* a figure signals HELLO in flag semaphore; each held pose types a letter */
+      const word = "HELLO", POSE = { H: [90, 225], E: [225, 0], L: [180, 315], O: [270, 225] }, per = 1.6;
+      const i = Math.floor(t / per) % (word.length + 1), c = (t / per) % 1;
+      const cx = 110, cy = 104, sh = 14, len = 46;
+      const ang = deg => (deg - 90) * Math.PI / 180;
+      const letter = i < word.length ? word[i] : null, [lA, rA] = letter ? POSE[letter] : [0, 0];
+      g.strokeStyle = C.fg; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy - 26, 9, 0, 7); g.stroke();
+      g.beginPath(); g.moveTo(cx, cy - 16); g.lineTo(cx, cy + 34); g.moveTo(cx, cy + 34); g.lineTo(cx - 14, cy + 70); g.moveTo(cx, cy + 34); g.lineTo(cx + 14, cy + 70); g.stroke();
+      [[cx - sh, lA, -1], [cx + sh, rA, 1]].forEach(([sx, deg, side]) => {
+        const a = ang(side < 0 ? 360 - deg : deg), ex = sx + Math.cos(a) * len, ey = cy - 8 + Math.sin(a) * len;
+        g.strokeStyle = C.fg; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy - 8); g.lineTo(sx, cy - 8); g.lineTo(ex, ey); g.stroke();
+        g.fillStyle = side < 0 ? C.warm : C.accent; g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + Math.cos(a + 1.2) * 12, ey + Math.sin(a + 1.2) * 12); g.lineTo(ex + Math.cos(a) * 14, ey + Math.sin(a) * 14); g.closePath(); g.fill();
+        g.fillStyle = C.accent; g.beginPath(); g.arc(ex, ey, 2.4, 0, 7); g.fill();
+      });
+      if (letter) {
+        txt(g, letter, 236, 76, 34, C.fg, "center");
+        g.strokeStyle = C.line; g.lineWidth = 3; g.beginPath(); g.arc(236, 76, 28, -Math.PI / 2, Math.PI * 1.5); g.stroke();
+        g.strokeStyle = C.accent; g.beginPath(); g.arc(236, 76, 28, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, c * 1.4)); g.stroke();
+        txt(g, "HOLD", 236, 118, 8, C.faint, "center");
+      }
+      const typed = word.slice(0, letter ? i + (c > 0.72 ? 1 : 0) : word.length);
+      rr(g, 180, 140, 120, 26, 5); g.strokeStyle = C.line; g.lineWidth = 1; g.stroke();
+      txt(g, typed + ((t % 1) < 0.5 ? "▍" : ""), 190, 153, 12, C.fg);
+      txt(g, "POSE · 33 POINTS", 20, 186, 8, C.faint);
+    },
+    ditdah(g, t) {
+      /* spacebar taps become dots and dashes on a timeline, decoded live; the lamp blinks the reply */
+      const msg = [["S", "···"], ["O", "———"], ["S", "···"]], unit = 0.12;
+      const marks = []; let x = 0;
+      msg.forEach(([ch, code], li) => { code.split("").forEach(s => { const w = s === "·" ? 1 : 3; marks.push([x, w, ch, li]); x += w + 1; }); x += 2; });
+      const total = x * unit + 1.6, c = t % total, now = c / unit;
+      txt(g, "SPACE", 20, 44, 8, C.faint);
+      const pressed = marks.some(([s, w]) => now >= s && now < s + w);
+      rr(g, 20, 52, 110, 22, 5); g.fillStyle = pressed ? C.accent : "transparent"; g.fill(); g.strokeStyle = pressed ? C.accent : C.dim; g.lineWidth = 1.2; g.stroke();
+      txt(g, "tap / hold", 75, 63, 8, pressed ? C.stage : C.dim, "center");
+      const lamp = pressed; g.fillStyle = lamp ? C.warm : C.line; g.beginPath(); g.arc(270, 62, 14, 0, 7); g.fill();
+      if (lamp) { g.fillStyle = "rgba(242,180,90,0.18)"; g.beginPath(); g.arc(270, 62, 24, 0, 7); g.fill(); }
+      txt(g, "LAMP", 270, 88, 7, C.faint, "center");
+      g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath(); g.moveTo(20, 122); g.lineTo(300, 122); g.stroke();
+      const sx = 280 / x;
+      marks.forEach(([s, w]) => { if (now < s) return; const ww = Math.min(w, now - s) * sx; g.fillStyle = w === 1 ? C.fg : C.accent; rr(g, 20 + s * sx, 114, Math.max(2, ww - 1), 16, 3); g.fill(); });
+      const head = Math.min(now, x) * sx; g.strokeStyle = C.warm; g.beginPath(); g.moveTo(20 + head, 106); g.lineTo(20 + head, 138); g.stroke();
+      let done = ""; msg.forEach(([ch], li) => { const last = marks.filter(m => m[3] === li).pop(); if (now > last[0] + last[1] + 1) done += ch; });
+      txt(g, "· = dit   — = dah", 20, 156, 8, C.faint);
+      txt(g, done || "…", 300, 158, 18, C.fg, "right");
+      txt(g, "speed · 14 wpm", 20, 184, 8, C.dim); if (done === "SOS") txt(g, "AI replies in Morse", 300, 184, 8, C.accent, "right");
     },
   };
 
