@@ -17,9 +17,9 @@
       id: "muhandiss", name: "Muhandiss.uz", page: "works", role: "Co-founder · Project manager", when: "2025 – now", scene: "muhandiss",
       line: "Engineering for young people in Uzbek: translated articles, youth hackathons and podcasts with engineers.",
       links: [["website", "https://muhandiss.uz"], ["telegram", "https://t.me/Muhandis_e"]],
-      about: ["A platform that makes engineering accessible in Uzbek. We translate and publish engineering articles, run hackathons and online challenges for young people, and record podcasts with working engineers."],
-      did: ["I co-founded Muhandiss.uz and manage the project. I lead a team of 20 translators; together we have published 40+ articles read by 9k+ people.",
-            "Once a month we host an interview with an expert, online or in person."],
+      motto: "Engineering, in our own language.",
+      text: ["A platform that brings engineering pop-science to Uzbek. We translate articles, run hackathons and online challenges for engineering enthusiasts, and record podcasts with engineers and engineering students.",
+             "I co-founded and manage the project, leading a team of translators. Together we have published about 50 articles, read by 35K+ people."],
       video: {
         title: "Launch video",
         src: "assets/video/muhandiss-launch.mp4?v=2",
@@ -50,15 +50,17 @@
       id: "ksu", name: "Karshi State University", page: "works", role: "Lab assistant · Physics", when: "2025 – 26", scene: "film",
       line: "Grew thin semiconductor films: prepped substrates, watched the vacuum, ran FTIR and UV scans.",
       links: [],
-      about: ["The Department of Theoretical and Experimental Physics at Karshi State University’s physics faculty, where researchers grow and study thin semiconductor films."],
-      did: ["I assisted with thin-film deposition: preparing substrates, monitoring the vacuum during deposition, and running FTIR and UV scans so the data was precise."],
+      motto: "It takes time and consistency.",
+      text: ["I was a lab intern at the Department of Theoretical and Experimental Physics, where researchers grow and study thin semiconductor films.",
+             "I assisted with thin-film deposition: preparing substrates, monitoring the vacuum during deposition, and running FTIR and UV scans so the data was precise."],
     },
     {
       id: "shurtan", name: "Shurtan Gas Chemical Complex", page: "works", role: "Assistant technician", when: "Summer 2025", scene: "bearing",
       line: "Pump maintenance, turbine casing removal, valve tests. Installed compressor bearings on my own.",
       links: [],
-      about: ["One of Uzbekistan’s largest chemical enterprises."],
-      did: ["I assisted with pump maintenance and turbine casing removal, installed compressor bearings on my own, and checked pressure gauges during valve tests."],
+      motto: "Spot the crack before it spreads.",
+      text: ["One of Uzbekistan’s largest chemical enterprises.",
+             "I assisted with pump maintenance and turbine casing removal, installed compressor bearings on my own, and checked pressure gauges during valve tests. Spotting surface cracks early and bringing the right tools during emergencies earned me the team’s appreciation."],
     },
     {
       id: "mountains", name: "Mountains", page: "personal", role: "Hiking", when: "2025 – now", featured: true, scene: "peak",
@@ -138,21 +140,21 @@
           '<button class="dialog-close" data-close-dialog aria-label="Close">✕</button>' +
           '<span class="eyebrow">' + esc(a.role) + " · " + esc(a.when) + "</span>" +
           '<h2 id="' + dlg + '-title">' + esc(a.name) + "</h2>" +
-          (a.photos ? gallery(a) : '<div class="work-dialog-stage" aria-hidden="true"><canvas></canvas></div>') +
+          (a.photos ? gallery(a)
+            : a.video ? '<video class="work-dialog-video work-dialog-media" controls playsinline preload="metadata" poster="' + esc(a.video.poster) + '" src="' + esc(a.video.src) + '" aria-label="' + esc(a.name + " " + a.video.title.toLowerCase()) + '"></video>'
+            : '<div class="work-dialog-stage" aria-hidden="true"><canvas></canvas></div>') +
           '<section class="work-dialog-body">' +
           (a.text ? (a.motto ? '<p class="work-dialog-motto">' + esc(a.motto) + "</p>" : "") + a.text.map(p => "<p>" + esc(p) + "</p>").join("")
             : "<h3>What it is</h3>" + a.about.map(p => "<p>" + esc(p) + "</p>").join("") +
               "<h3>What I did</h3>" + a.did.map(p => "<p>" + esc(p) + "</p>").join("")) +
-          (a.video ? "<h3>" + esc(a.video.title) + "</h3>" +
-            '<video class="work-dialog-video" controls playsinline preload="none" poster="' + esc(a.video.poster) + '" src="' + esc(a.video.src) + '"></video>' +
-            '<details class="work-dialog-transcript"><summary>Transcript</summary>' + a.video.transcript.map(p => "<p>" + esc(p) + "</p>").join("") + "</details>" : "") +
+          (a.video ? '<details class="work-dialog-transcript"><summary>Transcript</summary>' + a.video.transcript.map(p => "<p>" + esc(p) + "</p>").join("") + "</details>" : "") +
           "</section>" +
           iconLinks(a, "act-icons work-dialog-icons");
         document.body.appendChild(d);
         const vid = d.querySelector("video");
         if (vid) d.addEventListener("close", () => vid.pause());
         if (a.photos) wireGallery(d.querySelector(".wg"));
-        else addScene(d.querySelector("canvas"), a.scene, colors);
+        else if (!a.video) addScene(d.querySelector("canvas"), a.scene, colors);
       } else {
         card.className = "act-card" + (a.featured ? " is-featured" : "");
         card.innerHTML =
