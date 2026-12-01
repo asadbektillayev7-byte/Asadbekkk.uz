@@ -7,10 +7,11 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=11"><link rel="stylesheet" href="sections.css?v=11"><link rel="stylesheet" href="pages.css?v=11">
   
-  <link rel="stylesheet" href="theme.css?v=22">
+  <link rel="stylesheet" href="theme.css?v=29">
   <script defer src="content.js?v=14"></script>
   <link rel="preload" as="image" href="assets/cutouts/cutout-3.png">
   <script defer src="portrait.js?v=13"></script><script defer src="visit-opening.js?v=11"></script><script defer src="app.js?v=14"></script>
+  <script defer src="about.js?v=3"></script>
   <script defer src="site.js?v=11"></script>
 
 </head>
@@ -37,12 +38,29 @@
       <div class="name-word metal-word" id="name-word" aria-hidden="true"></div>
       <h1 class="portfolio-word metal-word" id="portfolio-word" aria-label="Asadbek’s portfolio">PORTFOLIO</h1>
     </div>
-    <a class="about-scroll-link" href="#little-about">about me <span aria-hidden="true">↓</span></a>
+    <a class="about-scroll-link" href="#little-about" aria-label="About me"><span aria-hidden="true">↓</span></a>
     <p class="sr-only" id="photo-status" aria-live="polite"></p>
     <noscript><style>.title-stage,.site-header{opacity:1!important}.portrait-fallback{opacity:.8!important}.intro-control{display:none}</style></noscript>
   </section>
   <section class="landing-about" id="little-about" aria-labelledby="little-about-title">
-    <div class="landing-about-space"><h2 id="little-about-title" tabindex="-1">about <em>me.</em></h2><div class="story-space" aria-hidden="true"></div></div>
+    <div class="landing-about-space"><h2 id="little-about-title" tabindex="-1">about <em>me.</em></h2><div class="about-card">
+      <div class="about-head">
+        <img class="about-avatar" src="assets/avatar-1.jpg" alt="Asadbek" width="68" height="68">
+        <div class="about-player">
+          <button class="about-mute" type="button" data-about-mute hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="off" d="M16 9l5 6M21 9l-5 6"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+          <a class="about-music" data-about-music href="https://music.yandex.com/playlists/lk.54de14aa-adb5-43a2-ab23-8e0d83d72f11" target="_blank" rel="noopener">
+            <canvas class="about-bars" data-about-bars aria-hidden="true"></canvas>
+            <span class="about-music-row" data-about-row aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+      <div class="about-text">
+        <p>I’m a student in Tashkent who can’t leave a machine alone until I know how it works.</p>
+        <p>I co-founded Muhandiss.uz to put engineering into Uzbek. Right now I’m designing 3D models for a lab at the University of Victoria, teaching a phone to hear what’s wrong with an engine, and building one small Python project a day.</p>
+        <p>Across all of it, the habit stays the same: take it apart, figure it out, share what I learned. When I’m not at a screen, I’m in the mountains with a camera.</p>
+        <p class="about-loc">Tashkent, UZ</p>
+      </div>
+    </div></div>
   </section>
   </main>
   <div class="site-notice" id="site-notice" role="status" aria-live="polite"></div>
