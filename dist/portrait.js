@@ -229,15 +229,17 @@
 
     _geometry(aspect, focus = this.photoFocus) {
       const w = this.width, h = this.height;
+      // Phones and upright tablets (much taller than wide) use the compact framing.
+      const compact = this.mobile || h > w * 1.1;
       // Frontal portraits fill the phone frame; the wide pose keeps both hands.
-      const widthRatio = this.mobile ? (aspect > 1.4 ? .92 : 1.22) : .76;
+      const widthRatio = compact ? (aspect > 1.4 ? .92 : 1.22) : .76;
       const ph = Math.min(
-        h * (this.mobile ? .65 : .84),
+        h * (compact ? .65 : .84),
         w * widthRatio / aspect,
-        this.mobile ? Infinity : h * .28 / Math.max(.01, focus?.[1] ?? .33)
+        compact ? Infinity : h * .28 / Math.max(.01, focus?.[1] ?? .33)
       );
-      const portraitLift = h * (this.mobile ? .035 : .05);
-      const baseY = (this.mobile
+      const portraitLift = h * (compact ? .035 : .05);
+      const baseY = (compact
         ? h * .98 - ph
         : Math.min(h * .98 - ph, h * .42 - (focus?.[1] ?? .33) * ph)) - portraitLift;
       // Grow the cutout around its face so the cut-off bottom edge lands on the

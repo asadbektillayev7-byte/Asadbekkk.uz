@@ -68,7 +68,9 @@
     animations = [];
   }
   function isCompact() { return window.matchMedia('(max-width: 767px)').matches; }
-  function finalTop() { return isCompact() ? '20%' : '78%'; }
+  // Upright tablets (much taller than wide) put the title near the top, like phones, so it doesn't cover the face.
+  function isTallTablet() { return !isCompact() && window.innerHeight > window.innerWidth * 1.1; }
+  function finalTop() { return isCompact() ? '20%' : isTallTablet() ? '13%' : '78%'; }
   function titleSeparation() {
     return 0;
   }
