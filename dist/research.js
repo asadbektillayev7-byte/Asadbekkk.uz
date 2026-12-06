@@ -15,7 +15,7 @@
 
   const css = getComputedStyle(canvases[0]);
   const v = n => css.getPropertyValue("--rsx-" + n).trim();
-  const C = { fg: v("fg"), dim: v("dim"), faint: v("faint"), line: v("line"), accent: v("accent"), warm: v("warm"), stage: v("stage"), card: v("card"), mono: v("mono") };
+  const C = { fg: v("fg"), dim: v("dim"), faint: v("faint"), line: v("line"), accent: "#f28cc2", warm: v("warm"), stage: v("stage"), card: v("card"), mono: v("mono") };
 
   const W = 480;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));

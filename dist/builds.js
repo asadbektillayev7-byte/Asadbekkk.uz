@@ -40,8 +40,13 @@
     [26, "HitRate", "Watch a CPU cache hit, miss and evict.", "signals", "26-hitrate", "hitrate"],
     [27, "FlagSight", "Spell words with your arms on webcam.", "body", "27-flagsight", "flagsight"],
     [28, "DitDah", "Tap Morse on the spacebar, AI taps back.", "signals", "28-ditdah", "ditdah"],
+    [29, "QuietEye", "Open your mouth wide, AI sees and speaks.", "ai", "29-quieteye", "quieteye"],
+    [30, "PodDeck", "One home screen for all 30 builds.", "ai", "30-poddeck", "poddeck"],
   ];
   const GROUPS = [["all", "All"], ["body", "Body"], ["ai", "Local AI"], ["signals", "Signals"]];
+  /* One accent color per category: Body coral, Local AI violet, Signals teal */
+  const GROUP_COLOR = { body: "#ff8a7a", ai: "#b7a2ff", signals: "#5fd4c4" };
+  let activeGroup = "all"; /* the chosen filter; the calendar follows it too */
   const GH = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
 
   const root = document.querySelector(".dob");
@@ -63,8 +68,9 @@
     const b = document.createElement("button");
     b.type = "button"; b.className = "dob-chip"; b.dataset.group = key;
     b.setAttribute("aria-pressed", key === "all" ? "true" : "false");
-    b.innerHTML = label + "<span>" + count + "</span>";
+    b.innerHTML = (GROUP_COLOR[key] ? '<i class="dob-chip-dot" style="background:' + GROUP_COLOR[key] + '"></i>' : "") + label + "<span>" + count + "</span>";
     b.addEventListener("click", () => {
+      activeGroup = key;
       chips.querySelectorAll(".dob-chip").forEach(c => c.setAttribute("aria-pressed", String(c === b)));
       grid.querySelectorAll(".dob-card").forEach(card => { card.hidden = key !== "all" && card.dataset.group !== key; });
     });
@@ -78,10 +84,10 @@
     a.setAttribute("aria-label", "Day " + n + ": " + name + ". " + line + " Open on GitHub.");
     const dd = String(n).padStart(2, "0");
     a.innerHTML =
-      '<div class="dob-stage"><canvas aria-hidden="true"></canvas><span class="dob-day">D·' + dd + '</span><span class="dob-repo">' + GH + '</span></div>' +
+      '<div class="dob-stage"><canvas aria-hidden="true"></canvas><span class="dob-day" style="color:' + (GROUP_COLOR[group] || "inherit") + '">D·' + dd + '</span><span class="dob-repo">' + GH + '</span></div>' +
       '<div class="dob-info"><h3 class="dob-name">' + name + '</h3><p class="dob-line">' + line + '</p></div>';
     grid.appendChild(a);
-    scenes.push({ canvas: a.querySelector("canvas"), scene, visible: true, seed: n });
+    scenes.push({ canvas: a.querySelector("canvas"), scene, group, visible: true, seed: n });
   });
 
   let C = {};
@@ -477,6 +483,47 @@
       txt(g, done || "…", 300, 158, 18, C.fg, "right");
       txt(g, "speed · 14 wpm", 20, 184, 8, C.dim); if (done === "SOS") txt(g, "AI replies in Morse", 300, 184, 8, C.accent, "right");
     },
+    quieteye(g, t) {
+      /* mouth opens past the trigger line, then the four-stage pipeline lights up in turn */
+      const c = t % 7, open = c < 0.4 ? c / 0.4 : c < 1.6 ? 1 : c < 2 ? 1 - (c - 1.6) / 0.4 : 0, gap = 0.05 + open * 0.45;
+      g.strokeStyle = C.dim; g.lineWidth = 1.2; g.beginPath(); g.ellipse(60, 92, 34, 42, 0, 0, 7); g.stroke();
+      g.fillStyle = C.fg; g.beginPath(); g.arc(47, 80, 2.5, 0, 7); g.arc(73, 80, 2.5, 0, 7); g.fill();
+      g.strokeStyle = open > 0.5 ? C.accent : C.fg; g.beginPath(); g.ellipse(60, 110, 13, 2 + gap * 22, 0, 0, 7); g.stroke();
+      const bx = 112, bw = 50, fill = Math.min(1, gap / 0.5);
+      txt(g, "LIP GAP", bx, 52, 8, C.faint);
+      rr(g, bx, 60, 10, 70, 3); g.strokeStyle = C.line; g.stroke();
+      g.fillStyle = gap > 0.3 ? C.accent : C.dim; rr(g, bx + 1, 60 + 70 * (1 - fill), 8, 70 * fill, 2); g.fill();
+      const ty = 60 + 70 * (1 - 0.6); g.strokeStyle = C.warm; g.beginPath(); g.moveTo(bx - 4, ty); g.lineTo(bx + 14, ty); g.stroke();
+      txt(g, "0.30", bx + 18, ty + 3, 7, C.warm);
+      txt(g, gap.toFixed(2), bx + bw - 22, 146, 10, C.fg);
+      const st = [["CAPTURE", 2.0, 0.3], ["VISION", 2.3, 2.0], ["THINK", 4.3, 1.0], ["SPEAK", 5.3, 1.2]];
+      st.forEach(([n, s0, d], i) => {
+        const y = 52 + i * 26, on = c >= s0 && c < s0 + d, done = c >= s0 + d, slow = i === 1;
+        g.fillStyle = on ? (slow ? "rgba(230,90,90,0.95)" : C.accent) : done ? C.dim : C.line; g.beginPath(); g.arc(196, y + 4, 4, 0, 7); g.fill();
+        txt(g, n, 208, y + 7, 9, on ? C.fg : C.dim);
+        if (slow) txt(g, "bottleneck", 300, y + 7, 7, "rgba(230,90,90,0.8)", "right");
+      });
+      txt(g, c > 6.5 || c < 0.2 ? "“That lemonade looks refreshing!”" : "", 20, 182, 9, C.fg);
+      txt(g, "MOUTH-OPEN TRIGGER · 4 THREADS", 20, 182 + (c > 6.5 || c < 0.2 ? 14 : 0), 8, C.faint);
+    },
+    poddeck(g, t) {
+      /* thirty project tiles; "test all" sweeps through and turns them green */
+      const cols = 10, rows = 3, w = 25, h = 26, gx = 3, x0 = 20, y0 = 62, c = t % 8, sweep = Math.min(30, Math.floor(c / 0.17));
+      txt(g, "A · test all", 300, 54, 8, C.faint, "right");
+      for (let i = 0; i < 30; i++) {
+        const x = x0 + (i % cols) * (w + gx), y = y0 + Math.floor(i / cols) * (h + gx), ok = i < sweep, run = i === sweep && sweep < 30;
+        rr(g, x, y, w, h, 4); g.fillStyle = ok ? "rgba(120,200,150,0.16)" : "transparent"; g.fill();
+        g.strokeStyle = run ? C.warm : ok ? "rgba(120,200,150,0.7)" : C.line; g.lineWidth = 1; g.stroke();
+        txt(g, String(i + 1).padStart(2, "0"), x + w / 2, y + h / 2 + 3, 8, ok ? C.fg : C.dim, "center");
+      }
+      const cpu = 30 + 25 * Math.abs(Math.sin(t * 1.3)), ram = 52 + 6 * Math.sin(t * 0.4);
+      [["CPU", cpu], ["RAM", ram]].forEach(([n, v], i) => {
+        const y = 160 + i * 14; txt(g, n, 20, y + 6, 7, C.faint);
+        rr(g, 46, y, 120, 7, 3); g.fillStyle = C.line; g.fill(); rr(g, 46, y, 120 * v / 100, 7, 3); g.fillStyle = C.accent; g.fill();
+      });
+      txt(g, sweep + " / 30", 300, 172, 18, sweep === 30 ? "rgba(120,200,150,0.95)" : C.fg, "right");
+      txt(g, "tests passing", 300, 186, 7, C.faint, "right");
+    },
   };
 
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -489,7 +536,9 @@
     const g = s.canvas.getContext("2d"); if (!g) return;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, s.canvas.width, s.canvas.height);
     g.setTransform(s.scale, 0, 0, s.scale, s.ox, s.oy); g.lineCap = "round"; g.lineJoin = "round";
+    const base = C.accent; C.accent = GROUP_COLOR[s.group] || base;
     try { DRAW[s.scene](g, t + s.seed * 0.37); } catch (e) {}
+    C.accent = base;
   }
   scenes.forEach(size);
   window.addEventListener("resize", () => { scenes.forEach(size); scenes.forEach(s => draw(s, 2.2)); });
@@ -520,28 +569,33 @@
       const done = PROJECTS.length, cols = 10, rows = 3, gap = Math.max(4, aw * 0.012);
       const tile = Math.min((aw * 0.84 - gap * (cols - 1)) / cols, (ah * 0.46 - gap * (rows - 1)) / rows);
       const gw = tile * cols + gap * (cols - 1), gx = (aw - gw) / 2, gy = ah * 0.2;
-      const step = 1.5, hi = Math.floor(t / step) % done, k = (t % step) / step;
+      /* With a filter on, the highlight walks only through that category and the rest fade */
+      const pool = PROJECTS.map((p, i) => i).filter(i => activeGroup === "all" || PROJECTS[i][3] === activeGroup);
+      const step = 1.5, hi = pool[Math.floor(t / step) % pool.length], k = (t % step) / step;
       for (let i = 0; i < 30; i++) {
         const x = gx + (i % cols) * (tile + gap), y = gy + Math.floor(i / cols) * (tile + gap), day = i + 1;
         g.beginPath(); g.roundRect ? g.roundRect(x, y, tile, tile, Math.max(3, tile * 0.14)) : g.rect(x, y, tile, tile);
-        if (i === hi) { g.fillStyle = A.accent; g.fill(); }
-        else if (i < done) { g.fillStyle = "rgba(184,204,233,0.12)"; g.fill(); g.strokeStyle = "rgba(184,204,233,0.32)"; g.lineWidth = 1; g.stroke(); }
+        const gc = i < done ? GROUP_COLOR[PROJECTS[i][3]] || A.accent : A.accent;
+        g.globalAlpha = i < done && activeGroup !== "all" && PROJECTS[i][3] !== activeGroup ? 0.18 : 1;
+        if (i === hi) { g.fillStyle = gc; g.fill(); }
+        else if (i < done) { g.fillStyle = gc + "24"; g.fill(); g.strokeStyle = gc + "66"; g.lineWidth = 1; g.stroke(); }
         else if (i === done) { g.save(); g.globalAlpha = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 3)); g.setLineDash([3, 3]); g.strokeStyle = A.warm; g.lineWidth = 1.2; g.stroke(); g.restore(); }
         else { g.strokeStyle = A.line; g.lineWidth = 1; g.stroke(); }
         g.font = "500 " + Math.max(8, tile * 0.3).toFixed(1) + "px " + mono; g.textAlign = "center"; g.textBaseline = "middle";
-        g.fillStyle = i === hi ? A.bg : i < done ? A.accent : i === done ? A.warm : A.faint;
+        g.fillStyle = i === hi ? A.bg : i < done ? gc : i === done ? A.warm : A.faint;
         g.fillText(String(day).padStart(2, "0"), x + tile / 2, y + tile / 2);
+        g.globalAlpha = 1;
       }
       const [n, name, line] = PROJECTS[hi], ty = gy + rows * tile + (rows - 1) * gap + Math.max(26, ah * 0.1);
       const fade = Math.min(1, k * 6, (1 - k) * 6);
       g.globalAlpha = fade; g.textAlign = "left"; g.textBaseline = "middle";
-      g.font = "500 " + Math.max(10, aw * 0.022).toFixed(1) + "px " + mono; g.fillStyle = A.accent; g.fillText("D·" + String(n).padStart(2, "0"), gx, ty);
+      g.font = "500 " + Math.max(10, aw * 0.022).toFixed(1) + "px " + mono; g.fillStyle = GROUP_COLOR[PROJECTS[hi][3]] || A.accent; g.fillText("D·" + String(n).padStart(2, "0"), gx, ty);
       const off = g.measureText("D·00  ").width;
       g.font = "600 " + Math.max(15, aw * 0.042).toFixed(1) + "px -apple-system, BlinkMacSystemFont, sans-serif"; g.fillStyle = A.fg; g.fillText(name, gx + off, ty);
       g.font = Math.max(11, aw * 0.024).toFixed(1) + "px -apple-system, BlinkMacSystemFont, sans-serif"; g.fillStyle = A.dim; g.fillText(line, gx + off, ty + Math.max(20, aw * 0.045));
       g.globalAlpha = 1;
       g.textAlign = "right"; g.font = "500 " + Math.max(9, aw * 0.018).toFixed(1) + "px " + mono; g.fillStyle = A.warm;
-      g.fillText("NEXT · D·" + String(done + 1).padStart(2, "0"), gx + gw, ty);
+      g.fillText(done >= 30 ? "COMPLETE ✓" : "NEXT · D·" + String(done + 1).padStart(2, "0"), gx + gw, ty);
     };
     sizeArt(); drawArt(2);
     window.addEventListener("resize", () => { sizeArt(); drawArt(2); });

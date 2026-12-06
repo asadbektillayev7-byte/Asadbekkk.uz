@@ -257,3 +257,22 @@
     initSite();
   }
 })();
+
+/* Make photos, videos and drawings hard to copy everywhere on the site: no right-click
+   menu, no dragging them out, no long-press "Save image" on phones, no selecting them.
+   (A determined visitor can still screenshot; this stops the easy ways.) */
+(function () {
+  const MEDIA = "img, video, canvas, picture, .wg, .wg-slide, .project-art, .dob-stage, .work-dialog-stage";
+  const style = document.createElement("style");
+  style.textContent = "img,video,canvas,picture{-webkit-user-drag:none;user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
+    ".wg,.wg-slide,.project-art,.dob-stage,.work-dialog-stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}";
+  document.head.appendChild(style);
+  const onMedia = e => e.target instanceof Element && e.target.closest(MEDIA);
+  document.addEventListener("contextmenu", e => { if (onMedia(e)) e.preventDefault(); });
+  document.addEventListener("dragstart", e => { if (onMedia(e)) e.preventDefault(); });
+  const lock = el => { if (el.tagName === "VIDEO") { el.setAttribute("controlslist", "nodownload noplaybackrate"); el.disablePictureInPicture = true; } if (el.tagName === "IMG") el.draggable = false; };
+  const scan = root => root.querySelectorAll && root.querySelectorAll("img, video").forEach(lock);
+  scan(document);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.matches("img, video")) lock(n); scan(n); } })))
+    .observe(document.documentElement, { childList: true, subtree: true });
+})();

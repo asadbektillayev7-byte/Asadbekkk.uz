@@ -8,14 +8,17 @@
   <link rel="stylesheet" href="styles.css?v=11"><link rel="stylesheet" href="sections.css?v=11"><link rel="stylesheet" href="pages.css?v=11">
   
   <link rel="stylesheet" href="theme.css?v=37">
-  <link rel="stylesheet" href="research.css?v=2">
-  <link rel="stylesheet" href="builds.css?v=3">
+  <link rel="stylesheet" href="research.css?v=3">
+  <link rel="stylesheet" href="builds.css?v=9">
   <link rel="stylesheet" href="microneedle.css?v=5">
   <script defer src="content.js?v=14"></script>
-  <script defer src="activities.js?v=17"></script>
-  <script defer src="site.js?v=11"></script>
-  <script defer src="research.js?v=3"></script>
-  <script defer src="builds.js?v=11"></script>
+  <script defer src="card-slider.js?v=4"></script>
+  <script defer src="activities.js?v=21"></script>
+  <script defer src="site.js?v=12"></script>
+  <script defer src="research.js?v=4"></script>
+  <script defer src="research-pages.js?v=1"></script>
+  <script defer src="builds.js?v=16"></script>
+  <script defer src="builds-slider.js?v=3"></script>
   <script defer src="microneedle.js?v=1"></script>
 
 </head>
@@ -35,10 +38,10 @@
   <section class="work-section content-section" id="works" aria-labelledby="work-title">
     <div class="section-heading reveal"><h1 id="work-title">Student.<br><span class="soft-type">Still exploring.</span></h1><a class="works-jump" href="#in-progress">Things in progress <span aria-hidden="true">↓</span></a></div>
     <div class="project-grid works-done-grid" data-act-grid="works">
-      <button type="button" class="project-card software-card reveal" data-category="software" data-open-dialog="work-builds" aria-haspopup="dialog">
-        <div class="project-art dob-card-art" aria-hidden="true"><canvas data-dob-art></canvas><div class="art-coordinate">ONE BUILD A DAY</div></div>
-        <div class="project-card-copy"><div class="card-topline"><span>Software</span><span class="placeholder-label" id="dob-card-count">25 / 30 built</span></div><h3>30 Days<br>of Builds.<span class="card-arrow" aria-hidden="true">↗</span></h3><p>A small Python project every day.</p></div>
-      </button>
+      <article class="project-card software-card reveal" data-category="software" data-open-dialog="work-builds" aria-haspopup="dialog" role="button" tabindex="0" aria-label="30 Days of Builds. Open details." id="dob-card">
+        <div class="project-art dob-card-art" id="dob-slider"></div>
+        <div class="project-card-copy"><div class="card-topline"><span>Some moments</span></div><h3>30 Days<br>of Builds.</h3><p>A small Python project every day.</p></div>
+      </article>
     </div>
   </section>
 
@@ -47,20 +50,21 @@
   <section class="work-section content-section works-part2" id="in-progress" aria-labelledby="progress-title">
     <div class="section-heading reveal"><h2 id="progress-title">Things in<br><span class="soft-type">progress.</span></h2><p>Research I’m part of right now. Unfinished, and updated as it moves.</p></div>
     <div class="project-grid">
-      <a class="project-card research-card reveal" data-category="research" href="#engine-audio">
-        <div class="rsx-card-art" aria-hidden="true"><canvas data-rsx-scene="pair"></canvas><small>LISTENING FOR FAULTS</small></div><div class="project-card-copy"><div class="card-topline"><span>Research</span><span class="placeholder-label rsx-live">In progress · not complete</span></div><h3>Can a phone hear what’s wrong with an engine?<span class="card-arrow" aria-hidden="true">↗</span></h3><p>Engine faults from sound alone. Early stage.</p></div>
+      <a class="project-card research-card reveal" data-category="research" href="#engine-audio" data-open-dialog="page-engine-audio" aria-haspopup="dialog">
+        <div class="rsx-card-art" aria-hidden="true"><canvas data-rsx-scene="pair"></canvas><small>LISTENING FOR FAULTS</small></div><div class="project-card-copy"><div class="card-topline"><span>Individual research</span><span class="placeholder-label rsx-live">In progress · not complete</span></div><h3>Can a phone hear what’s wrong with an engine?</h3><p>Engine faults from sound alone. Early stage.</p></div>
       </a>
-      <a class="project-card mnx-card reveal" data-category="research" href="#microneedles">
-        <div class="rsx-card-art" aria-hidden="true"><canvas data-rsx-scene="spread"></canvas><small>HOW A PATCH DELIVERS DRUG</small></div><div class="project-card-copy"><div class="card-topline"><span>Research</span><span class="placeholder-label mnx-live">Ongoing · University of Victoria</span></div><h3>Microneedles for brain-tumour drug delivery.<span class="card-arrow" aria-hidden="true">↗</span></h3><p>Remote CAD work for a microengineering lab in Canada. I design the 3D models.</p></div>
+      <a class="project-card mnx-card reveal" data-category="research" href="#microneedles" data-open-dialog="page-microneedles" aria-haspopup="dialog">
+        <div class="rsx-card-art" aria-hidden="true"><canvas data-rsx-scene="spread"></canvas><small>HOW A PATCH DELIVERS DRUG</small></div><div class="project-card-copy"><div class="card-topline"><span>Research</span><span class="placeholder-label mnx-live">Ongoing · University of Victoria</span></div><h3>Microneedles for brain-tumour drug delivery.</h3><p>Remote CAD work for a microengineering lab in Canada. I design the 3D models.</p></div>
       </a>
     </div>
   </section>
 
-  <!-- Research write-up: figures are drawn by research.js -->
+  <!-- Full-screen pop-up page. Research write-up: figures are drawn by research.js -->
+  <dialog class="research-page" id="page-engine-audio" aria-labelledby="rsx-title"><button class="dialog-close research-page-close" data-close-dialog aria-label="Close">✕</button>
   <section class="rsx" id="engine-audio" aria-labelledby="rsx-title">
     <div class="rsx-wrap">
       <header class="rsx-head">
-        <p class="rsx-eyebrow">Research · Engine sound</p>
+        <p class="rsx-eyebrow">Individual research · Engine sound</p>
         <h2 class="rsx-title" id="rsx-title">Can a phone hear what’s wrong <em>with an engine?</em></h2>
         <ul class="rsx-tags" aria-label="Type of research">
           <li><span>Purpose</span> · Applied</li>
@@ -88,12 +92,14 @@
 
     </div>
   </section>
+  </dialog>
 
-  <!-- Microneedle research: styles in microneedle.css; figures drawn by research.js (no model renders — lab request) -->
+  <!-- Full-screen pop-up page. Microneedle research: styles in microneedle.css; figures drawn by research.js (no model renders — lab request) -->
+  <dialog class="research-page" id="page-microneedles" aria-labelledby="mnx-title"><button class="dialog-close research-page-close" data-close-dialog aria-label="Close">✕</button>
   <section class="rsx mnx" id="microneedles" aria-labelledby="mnx-title">
     <div class="rsx-wrap">
       <header class="rsx-head">
-        <p class="rsx-eyebrow">Research · Remote research assistant · Nov 2026 – now</p>
+        <p class="rsx-eyebrow">Research · Remote research assistant</p>
         <h2 class="rsx-title" id="mnx-title">Microneedles for brain-tumour <em>drug delivery.</em></h2>
         <div class="rsx-status mnx-on" role="note">
           <b>Ongoing</b>
@@ -120,10 +126,11 @@
 
     </div>
   </section>
+  </dialog>
 
 </main>
   <dialog class="personal-dialog project-dialog" id="project-dialog" aria-labelledby="project-dialog-title"><button class="dialog-close" data-close-dialog aria-label="Close project">✕</button><div class="dialog-body"><span class="eyebrow" id="project-dialog-kind">Project slot</span><h2 id="project-dialog-title">A story to add.</h2><span class="draft-badge">CONTENT PLACEHOLDER</span><p id="project-dialog-summary"></p><h3>What will go here</h3><ul id="project-dialog-prompts"></ul><p class="draft-note">No project results or achievements have been filled in yet.</p></div></dialog>
-<dialog class="personal-dialog work-dialog work-dialog-wide" id="work-builds" aria-labelledby="dob-title"><button class="dialog-close" data-close-dialog aria-label="Close">✕</button>
+<dialog class="personal-dialog work-dialog work-dialog-wide work-dialog-full" id="work-builds" aria-labelledby="dob-title"><button class="dialog-close" data-close-dialog aria-label="Close">✕</button>
 <!-- 30 Days of Builds: cards and progress are generated by builds.js -->
   <section class="dob" id="builds" aria-labelledby="dob-title">
     <div class="dob-wrap">
@@ -136,7 +143,10 @@
         </div>
       </header>
 
+      <div class="dob-calendar"><canvas data-dob-art aria-hidden="true"></canvas></div>
+
       <div class="dob-bar">
+        <div class="dob-chips" id="dob-chips" role="group" aria-label="Filter builds by type"></div>
         <a class="dob-all" href="https://github.com/asadbektillayev7-byte/30daychallenge" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
 

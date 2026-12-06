@@ -14,7 +14,7 @@
 (function () {
   const ACTIVITIES = [
     {
-      id: "muhandiss", name: "Muhandiss.uz", page: "works", role: "Co-founder · Project manager", when: "2025 – now", scene: "muhandiss",
+      id: "muhandiss", name: "Muhandiss.uz", page: "works", role: "Co-founder · Project manager", scene: "muhandiss",
       line: "Engineering for young people in Uzbek: translated articles, youth hackathons and podcasts with engineers.",
       links: [["website", "https://muhandiss.uz"], ["telegram", "https://t.me/Muhandis_e"]],
       motto: "Engineering, in our own language.",
@@ -37,17 +37,22 @@
       },
     },
     {
-      id: "pizik", name: "Pizik", page: "works", role: "Science communicator", when: "2025", scene: "lab",
+      id: "pizik", name: "Pizik", page: "works", role: "Science communicator", tag: "Some moments", scene: "lab",
       line: "Uzbekistan’s first outreach community for hands-on physics. I ran Saturday experiment demos for kids at school.",
       links: [["telegram", "https://t.me/pizik_lab"], ["instagram", "https://www.instagram.com/pizik_lab"]],
-      photos: [["assets/pizik/pizik-1.jpg", "Asadbek showing a young boy a coloured-liquid experiment at a Pizik demo"]],
+      /* Front of the Works card: photo first, then the two demo videos (see card-slider.js) */
+      cardSlides: [
+        { src: "assets/pizik/pizik-1.jpg", alt: "Asadbek showing a young boy a coloured-liquid experiment at a Pizik demo" },
+        { src: "assets/pizik/pizik-sirdaryo.mp4", poster: "assets/pizik/pizik-sirdaryo.jpg", alt: "Asadbek running a Pizik physics demo for kindergarten children in Sirdaryo" },
+        { src: "assets/pizik/pizik-class.mp4", poster: "assets/pizik/pizik-class.jpg", alt: "Asadbek doing a hands-on experiment with a student in a school classroom" },
+      ],
       motto: "From an apple to people — physics for everyone.",
       text: ["Pizik is a science outreach project that brings hands-on physics experiments to school students across Uzbekistan.",
              "The team has run experiment workshops in every region of Uzbekistan, sparking children’s curiosity about STEM.",
              "As a science communicator, I led demos at elementary schools, showing kids experiments up close and making science close enough to touch."],
     },
     {
-      id: "ksu", name: "Karshi State University", page: "works", role: "Lab assistant · Physics", when: "2025 – 26", scene: "film",
+      id: "ksu", name: "Karshi State University", page: "works", role: "Lab assistant · Physics", scene: "film",
       line: "Grew thin semiconductor films: prepped substrates, watched the vacuum, ran FTIR and UV scans.",
       links: [],
       motto: "It takes time and consistency.",
@@ -55,7 +60,7 @@
              "I assisted with thin-film deposition: preparing substrates, monitoring the vacuum during deposition, and running FTIR and UV scans so the data was precise."],
     },
     {
-      id: "shurtan", name: "Shurtan Gas Chemical Complex", page: "works", role: "Assistant technician", when: "Summer 2025", scene: "bearing",
+      id: "shurtan", name: "Shurtan Gas Chemical Complex", page: "works", role: "Assistant technician", scene: "bearing",
       line: "Pump maintenance, turbine casing removal, valve tests. Installed compressor bearings on my own.",
       links: [],
       motto: "Spot the crack before it spreads.",
@@ -161,10 +166,11 @@
         card.setAttribute("aria-haspopup", "dialog");
         card.setAttribute("aria-label", a.name + " — " + a.role + ". Open details.");
         card.innerHTML =
-          '<div class="project-art act-pcard-art" aria-hidden="true"><canvas></canvas></div>' +
-          '<div class="project-card-copy"><div class="card-topline"><span>' + esc(a.role) + '</span><span class="placeholder-label">' + esc(a.when) + "</span></div>" +
-          "<h3>" + esc(a.name) + '<span class="card-arrow" aria-hidden="true">↗</span></h3><p>' + esc(a.line) + "</p>" + iconLinks(a, "act-icons") + "</div>";
+          (a.cardSlides ? '<div class="project-art act-pcard-art"></div>' : '<div class="project-art act-pcard-art" aria-hidden="true"><canvas></canvas></div>') +
+          '<div class="project-card-copy"><div class="card-topline"><span>' + esc(a.role) + "</span>" + (a.tag ? '<span class="placeholder-label">' + esc(a.tag) + "</span>" : "") + "</div>" +
+          "<h3>" + esc(a.name) + '</h3><p>' + esc(a.line) + "</p>" + iconLinks(a, "act-icons") + "</div>";
         card.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === card) { e.preventDefault(); card.click(); } });
+        if (a.cardSlides && window.cardSlider) window.cardSlider(card.querySelector(".act-pcard-art"), a.cardSlides, a.name + " photos and videos");
 
         /* The popup, in the same style as the book insights on the Reading page */
         const d = document.createElement("dialog");
@@ -173,7 +179,7 @@
         d.setAttribute("aria-labelledby", dlg + "-title");
         d.innerHTML =
           '<button class="dialog-close" data-close-dialog aria-label="Close">✕</button>' +
-          '<span class="eyebrow">' + esc(a.role) + " · " + esc(a.when) + "</span>" +
+          '<span class="eyebrow">' + esc(a.role) + "</span>" +
           '<h2 id="' + dlg + '-title">' + esc(a.name) + "</h2>" +
           (a.photos ? gallery(a)
             : a.video ? '<video class="work-dialog-video work-dialog-media" controls playsinline preload="metadata" poster="' + esc(a.video.poster) + '" src="' + esc(a.video.src) + '" aria-label="' + esc(a.name + " " + a.video.title.toLowerCase()) + '"></video>'
@@ -192,7 +198,7 @@
         if (vid) d.addEventListener("close", () => vid.pause());
         wireActions(d, a);
         if (a.photos) wireGallery(d.querySelector(".wg"));
-        else if (!a.video) addScene(d.querySelector("canvas"), a.scene, colors);
+        if (!a.photos && !a.video) addScene(d.querySelector("canvas"), a.scene, colors);
       } else {
         card.className = "act-card" + (a.featured ? " is-featured" : "");
         card.innerHTML =
@@ -308,10 +314,10 @@
       g.fillStyle = C.dim; g.fillRect(84, 52, 20, 6);
       for (let i = 0; i < 10; i++) {
         const k = ((t * 1.3 + i * 0.37) % 1), x = 94 + Math.sin(i * 2.7) * 22 * k;
-        g.fillStyle = "rgba(167,196,230," + (0.8 * (1 - k * 0.5)).toFixed(2) + ")"; g.beginPath(); g.arc(x, lerp(62, 150 - layers * 3, k), 1.6, 0, 7); g.fill();
+        g.fillStyle = "rgba(95,212,196," + (0.8 * (1 - k * 0.5)).toFixed(2) + ")"; g.beginPath(); g.arc(x, lerp(62, 150 - layers * 3, k), 1.6, 0, 7); g.fill();
       }
       g.fillStyle = C.faint; g.fillRect(56, 154, 76, 8);
-      for (let i = 0; i < layers; i++) { g.fillStyle = i % 2 ? C.accent : "#7f9cc2"; g.fillRect(58, 151 - i * 3, 72, 3); }
+      for (let i = 0; i < layers; i++) { g.fillStyle = i % 2 ? C.accent : "#b7a2ff"; g.fillRect(58, 151 - i * 3, 72, 3); }
       txt(g, "VACUUM", 94, 182, 8, C.faint, "center");
       g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath(); g.moveTo(180, 168); g.lineTo(296, 168); g.moveTo(180, 168); g.lineTo(180, 74); g.stroke();
       const prog = clamp((c - 4.2) / 2, 0, 1);
@@ -340,7 +346,7 @@
     /* Mountains — a climb to the 4,643 m summit */
     peak(g, t) {
       const pts = [[20, 172], [56, 142], [80, 154], [118, 104], [146, 124], [190, 58], [222, 98], [250, 84], [300, 160]];
-      g.fillStyle = "rgba(167,196,230,0.06)"; g.beginPath(); g.moveTo(20, 176); pts.forEach(([x, y]) => g.lineTo(x, y)); g.lineTo(300, 176); g.closePath(); g.fill();
+      g.fillStyle = "rgba(127,211,154,0.08)"; g.beginPath(); g.moveTo(20, 176); pts.forEach(([x, y]) => g.lineTo(x, y)); g.lineTo(300, 176); g.closePath(); g.fill();
       g.strokeStyle = C.fg; g.lineWidth = 1.5; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
       const route = pts.slice(0, 6); let total = 0; const segs = [];
       for (let i = 1; i < route.length; i++) { const d = Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]); segs.push(d); total += d; }
@@ -364,11 +370,18 @@
     s.canvas.width = Math.max(1, Math.round(r.width * d)); s.canvas.height = Math.max(1, Math.round(r.height * d));
     s.scale = Math.min(s.canvas.width / W, s.canvas.height / H); s.ox = (s.canvas.width - W * s.scale) / 2; s.oy = (s.canvas.height - H * s.scale) / 2;
   }
+  /* Each animation gets its own accent so the Works page isn't all one blue */
+  const SCENE_COLORS = {
+    muhandiss: { accent: "#7fd39a", warm: "#f28cc2" },
+    film: { accent: "#5fd4c4" },
+    bearing: { accent: "#ff8a7a" },
+    peak: { accent: "#7fd39a" },
+  };
   function draw(s, t) {
     const g = s.canvas.getContext("2d"); if (!g || !DRAW[s.scene]) return;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, s.canvas.width, s.canvas.height);
     g.setTransform(s.scale, 0, 0, s.scale, s.ox, s.oy); g.lineCap = "round"; g.lineJoin = "round";
-    C = s.colors;
+    C = SCENE_COLORS[s.scene] ? Object.assign({}, s.colors, SCENE_COLORS[s.scene]) : s.colors;
     try { DRAW[s.scene](g, t + s.seed * 0.9); } catch (e) {}
   }
   scenes.forEach(size);

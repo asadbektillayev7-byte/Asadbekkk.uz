@@ -75,3 +75,36 @@
 /* Card art on the Works grid (drawn by builds.js) */
 .dob-card-art { position: relative; background: #0b0d0d; }
 .dob-card-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Full-screen builds panel: only the 30 Days of Builds dialog gets this class. */
+.work-dialog.work-dialog-wide.work-dialog-full { width: 100vw; border-left: 0; padding: 56px max(24px, 4vw) 48px; }
+.work-dialog-full .dob-wrap { max-width: 1440px; margin-inline: auto; }
+@media (max-width: 767px) { .work-dialog.work-dialog-wide.work-dialog-full { padding: 52px 16px 32px; } }
+
+
+/* Works card front: photo and video slider (card-slider.js, reuses the hiking .wg slider) */
+.project-art .card-wg { position: absolute; inset: 0; margin: 0; border-radius: 0; }
+.project-art .card-wg .wg-track { aspect-ratio: auto; height: 100%; }
+.card-wg .wg-slide img, .card-wg .wg-slide video { position: relative; width: 100%; height: 100%; object-fit: contain; display: block; user-select: none; }
+.card-wg .wg-arrow, .card-wg .wg-dots { z-index: 3; }
+.card-wg .wg-dots { flex-wrap: nowrap; max-width: calc(100% - 24px); }
+.act-pcard-art:has(.card-wg) { position: relative; background: #0b0d0d; }
+.card-play { position: absolute; left: 50%; top: 50%; z-index: 2; width: 54px; height: 54px; margin: -27px 0 0 -27px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); cursor: pointer; display: grid; place-items: center; transition: opacity .2s, transform .15s; }
+.card-play:hover { transform: scale(1.06); }
+.card-play:focus-visible { outline: 2px solid #b8cce9; outline-offset: 3px; }
+.card-play span { width: 0; height: 0; margin-left: 4px; border-style: solid; border-width: 10px 0 10px 16px; border-color: transparent transparent transparent #fff; }
+.card-play.is-playing { opacity: 0; }
+.card-wg .wg-slide:hover .card-play.is-playing, .card-play.is-playing:focus-visible { opacity: 1; }
+.card-play.is-playing span { width: 14px; height: 18px; margin: 0; border: 0; border-left: 5px solid #fff; border-right: 5px solid #fff; }
+
+/* The 30-day calendar animation, now inside the builds panel */
+.dob-calendar { position: relative; aspect-ratio: 16 / 6; min-height: 240px; background: #0b0d0d; border: 1px solid var(--dob-line); border-radius: 14px; overflow: hidden; }
+.dob-calendar canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (max-width: 767px) { .dob-calendar { aspect-ratio: 4 / 3; } }
+
+/* Filter chips: the dot matches the category color used in the animations and calendar */
+.dob-chip-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+.dob .dob-chip[aria-pressed="true"] .dob-chip-dot { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25); }
+/* The panel's background variable is transparent, so give the selected chip a real dark text color */
+.dob .dob-chip[aria-pressed="true"] { background: #e5e7e5; color: #0b0d0d; border-color: #e5e7e5; }
+.dob .dob-chip[aria-pressed="true"] span { color: #0b0d0d; opacity: .55; }
