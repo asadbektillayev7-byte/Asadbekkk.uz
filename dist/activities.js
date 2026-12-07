@@ -20,7 +20,8 @@
       motto: "Engineering, in our own language.",
       text: ["A platform that brings engineering pop-science to Uzbek. We translate articles, run hackathons and online challenges for engineering enthusiasts, and record podcasts with engineers and engineering students.",
              "I co-founded and manage the project, leading a team of translators. Together we have published about 50 articles, read by 35K+ people."],
-      video: {
+      /* The launch video plays on the front of the Works card (with sound); the panel shows the animation */
+      cardVideo: {
         title: "Launch video",
         src: "assets/video/muhandiss-launch.mp4?v=2",
         poster: "assets/video/muhandiss-launch-poster.jpg?v=2",
@@ -165,12 +166,13 @@
         card.setAttribute("role", "button");
         card.setAttribute("aria-haspopup", "dialog");
         card.setAttribute("aria-label", a.name + " — " + a.role + ". Open details.");
+        if (a.cardVideo && !a.cardSlides) a.cardSlides = [{ src: a.cardVideo.src, poster: a.cardVideo.poster, alt: a.name + " " + a.cardVideo.title.toLowerCase(), autoplay: true }];
         card.innerHTML =
           (a.cardSlides ? '<div class="project-art act-pcard-art"></div>' : '<div class="project-art act-pcard-art" aria-hidden="true"><canvas></canvas></div>') +
           '<div class="project-card-copy"><div class="card-topline"><span>' + esc(a.role) + "</span>" + (a.tag ? '<span class="placeholder-label">' + esc(a.tag) + "</span>" : "") + "</div>" +
           "<h3>" + esc(a.name) + '</h3><p>' + esc(a.line) + "</p>" + iconLinks(a, "act-icons") + "</div>";
         card.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === card) { e.preventDefault(); card.click(); } });
-        if (a.cardSlides && window.cardSlider) window.cardSlider(card.querySelector(".act-pcard-art"), a.cardSlides, a.name + " photos and videos");
+        if (a.cardSlides && window.cardSlider) window.cardSlider(card.querySelector(".act-pcard-art"), a.cardSlides, a.name + (a.cardVideo ? " launch video" : " photos and videos"));
 
         /* The popup, in the same style as the book insights on the Reading page */
         const d = document.createElement("dialog");
@@ -190,7 +192,7 @@
               a.text.map((p, i) => i ? "<p>" + esc(p) + "</p>" : '<p class="work-caption"><b>asadbek</b> ' + esc(p) + "</p>").join("")
             : "<h3>What it is</h3>" + a.about.map(p => "<p>" + esc(p) + "</p>").join("") +
               "<h3>What I did</h3>" + a.did.map(p => "<p>" + esc(p) + "</p>").join("")) +
-          (a.video ? '<details class="work-dialog-transcript"><summary>Transcript</summary>' + a.video.transcript.map(p => "<p>" + esc(p) + "</p>").join("") + "</details>" : "") +
+          ((a.video || a.cardVideo) ? '<details class="work-dialog-transcript"><summary>Transcript</summary>' + (a.video || a.cardVideo).transcript.map(p => "<p>" + esc(p) + "</p>").join("") + "</details>" : "") +
           "</section>" +
           iconLinks(a, "act-icons work-dialog-icons");
         document.body.appendChild(d);
