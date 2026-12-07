@@ -91,11 +91,12 @@
   });
 
   let C = {};
+  /* Colors come from builds.css; the fallbacks keep the drawings visible if the stylesheet is late or missing
+     (some phone in-app browsers run scripts before styles arrive, and an empty color draws as black). */
+  const DOB_FALLBACK = { fg: "#e5e7e5", dim: "#8b948e", faint: "#4b524e", line: "rgba(255,255,255,0.09)", accent: "#b8cce9", warm: "#f2b45a", stage: "#0b0d0d", mono: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace', display: "-apple-system, BlinkMacSystemFont, sans-serif" };
+  const dobVar = n => getComputedStyle(root).getPropertyValue("--dob-" + n).trim() || DOB_FALLBACK[n];
   function readColors() {
-    const s = getComputedStyle(root);
-    C = { fg: s.getPropertyValue("--dob-fg").trim(), dim: s.getPropertyValue("--dob-dim").trim(), faint: s.getPropertyValue("--dob-faint").trim(),
-      line: s.getPropertyValue("--dob-line").trim(), accent: s.getPropertyValue("--dob-accent").trim(), warm: s.getPropertyValue("--dob-warm").trim(),
-      stage: s.getPropertyValue("--dob-stage").trim(), mono: s.getPropertyValue("--dob-mono").trim() };
+    C = {}; ["fg", "dim", "faint", "line", "accent", "warm", "stage", "mono"].forEach(n => { C[n] = dobVar(n); });
   }
   readColors();
   if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", readColors);
@@ -218,7 +219,7 @@
     mood(g, t) {
       const moods = ["nocturnal", "sunrise", "storm", "rainy cafe"], m = moods[Math.floor(t / 3) % moods.length];
       rr(g, 24, 42, 272, 34, 6); g.strokeStyle = C.line; g.lineWidth = 1; g.stroke();
-      g.font = "600 17px " + getComputedStyle(root).getPropertyValue("--dob-display"); g.fillStyle = C.fg; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(m, 36, 60);
+      g.font = "600 17px " + dobVar("display"); g.fillStyle = C.fg; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(m, 36, 60);
       [[C.fg, 22, 0.9, 1], [C.dim, 14, 1.7, 0.6], [C.faint, 9, 2.6, 0.3]].forEach(([c, amp, f, sp]) => {
         g.strokeStyle = c; g.lineWidth = 1.5; g.beginPath();
         for (let x = 24; x <= 296; x += 2) { const y = 132 + Math.sin(x / 30 * f + t * sp) * amp * (0.7 + 0.3 * Math.sin(t * 0.5)); x === 24 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();

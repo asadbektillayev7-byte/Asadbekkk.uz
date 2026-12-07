@@ -116,28 +116,58 @@
     track.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); go(cur() + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(cur() - 1); } });
     g.classList.add("at-start");
   };
-  /* Like (white heart, remembered on this device) and share, under the photo or video */
+  /* Like (white heart) and share, under the photo or video.
+     Whether YOU liked it is remembered on this device; the shared count lives in two public Abacus counters
+     per item (likes and unlikes), and the number shown is likes minus unlikes. */
+  const COUNTER = "https://abacus.jasoncameron.dev", NS = "asadbekkk-portfolio";
+  const counter = (op, key) => fetch(COUNTER + "/" + op + "/" + NS + "/" + key).then(r => r.ok ? r.json() : { value: 0 }).then(j => +j.value || 0).catch(() => null);
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.5 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.7 3.4 4.5 6.9-1.7 4.8-9.3 9.4-9.3 9.4Z"/></svg>';
   const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg>';
   const actionBar = a =>
     '<div class="work-actions">' +
-      '<button class="wa-like" type="button" aria-pressed="false" aria-label="Like ' + esc(a.name) + '"><span class="wa-ico">' + HEART + '</span><span class="wa-label">Like</span></button>' +
+      '<button class="wa-like" type="button" aria-pressed="false" aria-label="Like ' + esc(a.name) + '"><span class="wa-ico">' + HEART + '</span><span class="wa-label">Like</span><span class="wa-count" aria-hidden="true"></span></button>' +
       '<span class="wa-share-wrap"><span class="wa-toast" role="status" aria-live="polite"></span><button class="wa-share" type="button" aria-label="Share ' + esc(a.name) + '">' + SHARE + "</button></span>" +
     "</div>";
   const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
   const wireActions = (d, a) => {
     const like = d.querySelector(".wa-like"), share = d.querySelector(".wa-share"), toast = d.querySelector(".wa-toast"), key = "liked-" + a.id;
-    const setLiked = (on, burst) => {
+    const countEl = like.querySelector(".wa-count");
+    let count = null;
+    const showCount = () => {
+      const liked = like.getAttribute("aria-pressed") === "true";
+      if (count === null) { countEl.textContent = ""; return; }
+      const n = Math.max(count, liked ? 1 : 0);
+      countEl.textContent = n ? String(n) : "";
+      like.setAttribute("aria-label", (liked ? "Unlike " : "Like ") + a.name + (n ? ", " + n + (n === 1 ? " like" : " likes") : ""));
+    };
+    const setLiked = (on, burst, user) => {
+      const was = like.getAttribute("aria-pressed") === "true";
       like.setAttribute("aria-pressed", String(on)); like.querySelector(".wa-label").textContent = on ? "Liked" : "Like";
       store.set(key, on ? "1" : null);
       if (on && burst) { like.classList.remove("is-burst"); void like.offsetWidth; like.classList.add("is-burst"); }
+      if (user && on !== was) {
+        if (count !== null) count = Math.max(0, count + (on ? 1 : -1));
+        counter("hit", (on ? "like-" : "unlike-") + a.id);
+      }
+      showCount();
     };
     setLiked(store.get(key) === "1", false);
-    like.addEventListener("click", () => setLiked(like.getAttribute("aria-pressed") !== "true", true));
+    like.addEventListener("click", () => setLiked(like.getAttribute("aria-pressed") !== "true", true, true));
+    /* Load the shared count the first time the panel opens */
+    let loaded = false;
+    const load = () => {
+      if (loaded) return; loaded = true;
+      Promise.all([counter("get", "like-" + a.id), counter("get", "unlike-" + a.id)]).then(([up, down]) => {
+        if (up === null) return;
+        count = Math.max(0, up - (down || 0)); showCount();
+      });
+    };
+    new MutationObserver(() => { if (d.open) load(); }).observe(d, { attributes: true, attributeFilter: ["open"] });
+    if (d.open) load();
     /* Double-click / double-tap the photo to like, like Instagram */
     const media = d.querySelector(".wg, .work-dialog-stage");
     if (media) media.addEventListener("dblclick", () => {
-      setLiked(true, true);
+      setLiked(true, true, true);
       const big = document.createElement("span"); big.className = "wa-big"; big.innerHTML = HEART; media.appendChild(big);
       setTimeout(() => big.remove(), 900);
     });
@@ -153,7 +183,13 @@
 
   grids.forEach(grid => {
     const page = grid.dataset.actGrid;
-    const s0 = getComputedStyle(grid), v = n => s0.getPropertyValue("--act-" + n).trim();
+    /* Colors come from the stylesheet; the fallbacks (same values) keep drawings visible if it is late or missing,
+       since some phone in-app browsers run scripts before styles arrive and an empty color draws as black. */
+    const FALLBACK = page === "works"
+      ? { card: "#101212", stage: "#0b0d0d", line: "rgba(255,255,255,0.09)", fg: "#e5e7e5", dim: "#8b948e", faint: "#4b524e", accent: "#b8cce9", warm: "#f2b45a" }
+      : { card: "#111c29", stage: "#0d1825", line: "#26354b", fg: "#dce5ef", dim: "#8398b3", faint: "#4a5f7a", accent: "#a7c4e6", warm: "#f2b45a" };
+    FALLBACK.mono = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+    const s0 = getComputedStyle(grid), v = n => s0.getPropertyValue("--act-" + n).trim() || FALLBACK[n];
     const colors = { fg: v("fg"), dim: v("dim"), faint: v("faint"), line: v("line"), accent: v("accent"), warm: v("warm"), stage: v("stage"), card: v("card"), mono: v("mono") };
     ACTIVITIES.filter(a => a.page === page).forEach(a => {
       const card = document.createElement("article");

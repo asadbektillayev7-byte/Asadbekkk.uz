@@ -267,3 +267,7 @@
 .reach-who+.reach-field{transition:margin .35s ease}
 .reach-form.is-anon .reach-who+.reach-field{margin-top:-22px}
 @media(prefers-reduced-motion:reduce){.reach-who{transition:none}}
+/* Shared like count next to "Like" */
+.wa-count{font-variant-numeric:tabular-nums;color:#c8d4e3;font-weight:600}
+.wa-count:empty{display:none}
+.wa-count::before{content:"·";margin:0 6px 0 2px;color:#6d7d91;font-weight:400}

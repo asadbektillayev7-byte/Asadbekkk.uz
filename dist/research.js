@@ -14,7 +14,9 @@
   }));
 
   const css = getComputedStyle(canvases[0]);
-  const v = n => css.getPropertyValue("--rsx-" + n).trim();
+  /* Fallbacks keep the figures visible if research.css is late or missing (an empty color draws as black). */
+  const RSX_FALLBACK = { fg: "#e5e7e5", dim: "#8b948e", faint: "#4b524e", line: "rgba(255,255,255,0.09)", warm: "#f2b45a", stage: "#0b0d0d", card: "#101212", mono: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace' };
+  const v = n => css.getPropertyValue("--rsx-" + n).trim() || RSX_FALLBACK[n];
   const C = { fg: v("fg"), dim: v("dim"), faint: v("faint"), line: v("line"), accent: "#f28cc2", warm: v("warm"), stage: v("stage"), card: v("card"), mono: v("mono") };
 
   const W = 480;
