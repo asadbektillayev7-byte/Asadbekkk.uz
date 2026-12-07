@@ -1,6 +1,6 @@
 /* Display name, chosen photograph, and editable project slots. */
 window.HOME_CONTENT = {
-  name: 'Asadbek', introName: 'ASADBEK', title: 'PORTFOLIO', initialPhoto: 0,
+  name: 'Asadbek', introName: 'ASADBEK', title: 'PORTFOLIO', initialPhoto: 0, portraitLook: 'color',
   photos: [{src: 'assets/cutouts/cutout-3.png', alt: 'Asadbek facing the camera in glasses and a dark coat', label: 'A portrait', focus: [.51,.34,.25,.30]}]
 };
 window.PERSONAL_CONTENT = {

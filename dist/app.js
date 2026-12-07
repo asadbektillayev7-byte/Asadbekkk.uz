@@ -8,7 +8,7 @@
   const portfolioWord = document.querySelector('#portfolio-word');
   const introControl = document.querySelector('#intro-control') || document.createElement('button');
   const mark = document.querySelector('.opening-mark');
-  const canvas = document.querySelector('#portrait-canvas');
+  let canvas = document.querySelector('#portrait-canvas');
   const fallback = document.querySelector('#portrait-fallback');
   const hero = document.querySelector('.homepage');
   const heroDetails = document.querySelector('.hero-details');
@@ -22,6 +22,21 @@
       || { photoIndex: data.initialPhoto || 0, variantId: 'tumble' };
   }
   let visitOpening = pickVisitOpening();
+  // Portrait looks: the mosaic or the orbs, each grayscale or in colour.
+  // ?portrait=color|orbs|orbs-color previews a look without changing the default.
+  const LOOKS = {
+    mono: { orbs: false, color: false, label: 'a fine grayscale mosaic' },
+    color: { orbs: false, color: true, label: 'a fine colour mosaic' },
+    orbs: { orbs: true, color: false, label: 'small grayscale orbs' },
+    'orbs-color': { orbs: true, color: true, label: 'small colour orbs' }
+  };
+  const look = (() => {
+    let asked = null;
+    try { asked = new URLSearchParams(location.search).get('portrait'); } catch { /* No query string support. */ }
+    const name = LOOKS[asked] ? asked : LOOKS[data.portraitLook] ? data.portraitLook : 'mono';
+    return { name, ...LOOKS[name] };
+  })();
+  body.dataset.portrait = look.name;
   const currentPhoto = 0;
   let scene = null;
   let openingFrame = null;
@@ -119,7 +134,8 @@
     scene?.setFormation(visitOpening.variantId);
     introControl.innerHTML = 'Skip intro <span aria-hidden="true">↗</span>';
     introControl.disabled = false;
-    try { await document.fonts?.ready; } catch { /* System fonts remain usable. */ }
+    // The homepage uses system fonts, so never hold the intro for long here.
+    try { await Promise.race([document.fonts?.ready, new Promise(resolve => setTimeout(resolve, 600))]); } catch { /* System fonts remain usable. */ }
     if (run !== openingRun || openingFinished) return;
 
     const variant = visitOpening.variantId;
@@ -241,15 +257,32 @@
   introControl.addEventListener('click', () => openingFinished ? startOpening() : finishOpening());
   fallback.src = data.photos[currentPhoto].src;
   fallback.alt = data.photos[currentPhoto].alt;
-  canvas.setAttribute('aria-label', `${data.photos[currentPhoto].alt}, rendered in a fine grayscale mosaic`);
+  canvas.setAttribute('aria-label', `${data.photos[currentPhoto].alt}, rendered in ${look.label}`);
   if (status) status.textContent = '';
   function updateScenePause() {
     scene?.setPaused(document.hidden || !heroInView);
   }
+  function buildScene(options) {
+    if (look.orbs && window.PortraitOrbs) {
+      try {
+        let allowSoftware = false;
+        try { allowSoftware = new URLSearchParams(location.search).get('gl') === 'any'; } catch { /* Keep the default. */ }
+        return new window.PortraitOrbs({ ...options, allowSoftware });
+      } catch {
+        // No fast WebGL here: the mosaic takes over on a fresh canvas, since a
+        // canvas that once held a WebGL context cannot draw in 2D.
+        const fresh = canvas.cloneNode(false);
+        canvas.replaceWith(fresh);
+        canvas = fresh;
+        options = { ...options, canvas: fresh };
+      }
+    }
+    return new window.PortraitParticles(options);
+  }
   function createScene() {
     scene?.destroy();
     try {
-      const createdScene = new window.PortraitParticles({ canvas, photos: data.photos, initialIndex: currentPhoto, reducedMotion: motionPreference.matches });
+      const createdScene = buildScene({ canvas, photos: data.photos, initialIndex: currentPhoto, reducedMotion: motionPreference.matches, color: look.color });
       scene = createdScene;
       createdScene.setFormation(visitOpening.variantId);
       if (openingFinished) createdScene.setProgress(1);
@@ -287,6 +320,12 @@
     scene?.setPointer((event.clientX - bounds.left) / bounds.width * 2 - 1, (event.clientY - bounds.top) / bounds.height * 2 - 1);
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => scene?.setPointer(0, 0));
+  // A tap or click on the portrait sends a ripple through the orbs.
+  hero?.addEventListener('pointerdown', event => {
+    if (!scene?.pulse || !openingFinished || motionPreference.matches || event.target.closest('a,button')) return;
+    const bounds = canvas.getBoundingClientRect();
+    scene.pulse(event.clientX - bounds.left, event.clientY - bounds.top);
+  }, { passive: true });
   window.addEventListener('resize', () => {
     if (resizeFrame !== null) cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(() => { scene?.resize(); if (openingFinished) { stage.style.top = finalTop(); setFinalTitle(); } });

@@ -271,3 +271,5 @@
 .wa-count{font-variant-numeric:tabular-nums;color:#c8d4e3;font-weight:600}
 .wa-count:empty{display:none}
 .wa-count::before{content:"·";margin:0 6px 0 2px;color:#6d7d91;font-weight:400}
+/* Colour portraits keep their colour if the canvas falls back to the photo. */
+body[data-portrait=color] .portrait-fallback,body[data-portrait=orbs-color] .portrait-fallback{filter:none}
