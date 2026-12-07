@@ -9,9 +9,9 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&display=swap">
-  <link rel="stylesheet" href="theme.css?v=37">
+  <link rel="stylesheet" href="theme.css?v=39">
   <script defer src="content.js?v=14"></script>
-  <script defer src="reach.js?v=2"></script>
+  <script defer src="reach.js?v=4"></script>
   <script defer src="site.js?v=12"></script>
 
 </head>
@@ -32,8 +32,11 @@
     <h1 id="reach-title"><strong>So, let’s make something gooooood together.</strong> <em>Because why not?</em></h1>
     <p class="reach-sub">Got an idea, a question, or just a hello? Write it here. I read every message.</p>
     <form class="reach-form" data-reach-form novalidate>
-      <label class="reach-field"><span>Name</span><input name="name" type="text" autocomplete="name" placeholder="Your name" required></label>
-      <label class="reach-field"><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="you@email.com" required></label>
+      <label class="reach-anon"><input type="checkbox" name="anon" role="switch" data-reach-anon><span class="reach-anon-track" aria-hidden="true"></span><span class="reach-anon-text">Send anonymously<small>No name, no email. I won’t know who wrote it.</small></span></label>
+      <div class="reach-who" data-reach-who>
+        <label class="reach-field"><span>Name</span><input name="name" type="text" autocomplete="name" placeholder="Your name" required></label>
+        <label class="reach-field"><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="you@email.com" required></label>
+      </div>
       <label class="reach-field"><span>Message</span><textarea name="message" rows="4" placeholder="What’s on your mind?" required></textarea></label>
       <input class="reach-trap" name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="reach-send" type="submit">Send <span aria-hidden="true">↗</span></button>

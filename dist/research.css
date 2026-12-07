@@ -88,3 +88,6 @@
 html:has(.research-page[open]) { overflow: hidden; }
 @media (max-width: 767px) { .research-page .rsx { padding: 76px 20px 80px; } .research-page .research-page-close { top: 16px; right: 16px; } }
 @media (prefers-reduced-motion: reduce) { .research-page[open] { animation: none; } }
+
+/* Microneedle card: the drawing labels TISSUE / DRUG along its bottom, so its caption sits top-right instead */
+.mnx-card .rsx-card-art small { top: 16px; right: 19px; left: auto; bottom: auto; }
