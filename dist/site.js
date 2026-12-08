@@ -208,6 +208,8 @@
     function syncScrollState() {
       scrollFrame = 0;
       if (header) header.classList.toggle('is-scrolled', window.scrollY > 35);
+      // Homepage: see-through over the portrait, solid once the text scrolls under it.
+      if (header) header.classList.toggle('is-past-hero', window.scrollY > window.innerHeight - 90);
     }
 
     function scheduleScrollSync() {

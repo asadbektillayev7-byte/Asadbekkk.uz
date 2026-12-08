@@ -281,3 +281,9 @@ body[data-portrait=color] .portrait-fallback,body[data-portrait=orbs-color] .por
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+.page-home .site-header.is-past-hero {
+  background: #080b0deb;
+  border-color: #ffffff1c;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
