@@ -5,8 +5,9 @@
   const card = document.querySelector(".about-card");
   if (!card) return;
 
-  // [title, Deezer track id or null] from my Yandex Music playlist.
-  const TRACKS = [["La Maritza", 3786127122], ["The Winner Takes It All", 884035], ["Can't Tell Me Nothing", 630827272], ["Gangsta's Paradise", 1584416372], ["Sarà perché ti amo", 636405], ["I Will Survive", 975366], ["Empire State Of Mind", 90533119], ["Last Christmas", 1036586], ["Without Me", 916424], ["Family Affair", 1161679], ["End of Beginning", 1899060227], ["National Treasures", 4022917821], ["I Need A Dollar", 445997982], ["Love Me", 3721337012], ["Beanie", 3610780762], ["Lonely", 78869181], ["Chamber Of Reflection", 4157689612], ["Snowman", 1934770297], ["Dark Red", 1860754817], ["Somewhere Only We Know", 2317363], ["Dancin", 3873310131], ["La Isla Bonita", 3116520491], ["505", 4315389], ["Until I Found You", 1474534502], ["Self Aware", 3848530521], ["Kurgim Kelar", 2259546527], ["We No Speak Americano", 1147324742], ["Felicita", 2830943132], ["Rasputin", 364962], ["Everyday Normal Guy 2", 71352284], ["Hit the Road Jack", 62882810], ["Cheri Cheri Lady", 74249000], ["Freaks", null], ["Notion", 1800858307], ["Love Me Not", 2810692172], ["Space Song", 373082391], ["Riptide", 3273327131], ["Sailor Song", 3012786851], ["Sweater Weather", 66506871], ["Stayin' Alive", 139138743], ["Come and Get Your Love", 392284592], ["The Fate of Ophelia", 3579685431], ["Remember the Name", 2483636151], ["SNAP", 2800395192], ["Billie Jean", 4603408], ["In This Shirt", 1698799357], ["Love Story Golden Brown", 3952397091], ["Shape Of My Heart", 530979521], ["Cheap Thrills", 118986142], ["(When You Gonna) Give It Up To Me", 2150973147], ["Die With A Smile", 2947516331], ["Daylight", 3231101771], ["Love Me Again", 67446406], ["All the Stars", 456965032], ["Wavin'  Flag", 6125481], ["Sebebi Yar", 4046076601], ["Raindance", 3616144112], ["Counting Stars", 65759979], ["Stereo Hearts (feat. Adam Levine)", 60031431], ["We Are The People", 623719972], ["See You Again", 1342268642], ["C’est la vie", 54790571], ["That's My Name 2010 (feat Lora)", 2726808791], ["Bailando", 765849012], ["Amazing", 81661460], ["Stereo Love", 1254389442], ["Shape of You", 2926827351], ["Blinding Lights", 908604612], ["Are You with Me", 81300218], ["The Nights", 90632837], ["フェイデッド", 140295505], ["Midnight City", 92198180], ["Jananim", null]];
+  // [title, Deezer track id or null]. Calm, wordless music that doesn't pull
+  // attention from the text; add more here and one is picked per visit.
+  const TRACKS = [["Aruarian Dance", 2593430632]];
 
   let last = null;
   try { last = localStorage.getItem("about-last-track"); } catch (e) {}
@@ -77,30 +78,53 @@
     btn.setAttribute("aria-label", on ? "Mute song" : "Unmute song");
     btn.classList.toggle("is-on", on);
   }
+  function connectBars() {
+    if (analyser) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new Ctx();
+      const src = ctx.createMediaElementSource(audio);
+      analyser = ctx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.7;
+      freq = new Uint8Array(analyser.frequencyBinCount);
+      src.connect(analyser); analyser.connect(ctx.destination);
+      ctx.resume();
+    } catch (e) {}
+  }
+  function setSound(on) {
+    if (!audio) return;
+    if (on) connectBars();
+    audio.muted = !on;
+    audio.play().catch(() => {});
+    setBtn(on);
+  }
+  // Sound starts on its own where the browser allows it; most block that until
+  // the visitor first taps or clicks, so it turns on at that moment instead.
+  // Once the visitor uses the speaker button, their choice wins.
+  let chosen = false;
+  function onFirstGesture(event) {
+    removeEventListener("pointerdown", onFirstGesture, true);
+    removeEventListener("keydown", onFirstGesture, true);
+    if (chosen || !audio || btn.contains(event.target)) return;
+    setSound(true);
+  }
   function start(url) {
     audio = new Audio();
     audio.crossOrigin = "anonymous";
-    audio.src = url; audio.loop = true; audio.muted = true; audio.preload = "auto";
-    audio.play().catch(() => {});
+    audio.src = url; audio.loop = true; audio.preload = "auto";
     btn.hidden = false;
+    audio.muted = false;
+    audio.play().then(() => setBtn(true)).catch(() => {
+      audio.muted = true;
+      audio.play().catch(() => {});
+      setBtn(false);
+      addEventListener("pointerdown", onFirstGesture, true);
+      addEventListener("keydown", onFirstGesture, true);
+    });
   }
   btn.addEventListener("click", () => {
     if (!audio) return;
-    if (!analyser) {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new Ctx();
-        const src = ctx.createMediaElementSource(audio);
-        analyser = ctx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.7;
-        freq = new Uint8Array(analyser.frequencyBinCount);
-        src.connect(analyser); analyser.connect(ctx.destination);
-        ctx.resume();
-      } catch (e) {}
-    }
-    const on = audio.muted;
-    audio.muted = !on;
-    if (on) audio.play().catch(() => {});
-    setBtn(on);
+    chosen = true;
+    setSound(audio.muted);
   });
   setBtn(false);
 
