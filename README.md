@@ -8,7 +8,7 @@ A static personal website with a two-section landing and separate Works, Reading
 
 ## Navigation
 
-**Works → Reading → Resume → Personal → Reach**
+**Works → Reading → Personal → Reach**
 
 Works retains the project filters and honest project placeholders. Personal contains photography placeholders. Reach shows four linked names only: Email, Twitter, LinkedIn, Telegram, using the supplied contact destinations. There are no duplicate footer labels, link numbers, visible handles, or Get in touch footer.
 
