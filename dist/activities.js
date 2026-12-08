@@ -55,7 +55,10 @@
     {
       id: "ksu", name: "Karshi State University", page: "works", role: "Lab assistant · Physics", scene: "film",
       line: "Grew thin semiconductor films: prepped substrates, watched the vacuum, ran FTIR and UV scans.",
-      links: [],
+      links: [["website", "https://qarshidu.uz/en"]],
+      cardSlides: [
+        { src: "assets/work-photos/karshi-campus.jpg", alt: "Karshi State University entrance and courtyard fountain" },
+      ],
       motto: "It takes time and consistency.",
       text: ["I was a lab intern at the Department of Theoretical and Experimental Physics, where researchers grow and study thin semiconductor films.",
              "I assisted with thin-film deposition: preparing substrates, monitoring the vacuum during deposition, and running FTIR and UV scans so the data was precise."],
@@ -63,7 +66,11 @@
     {
       id: "shurtan", name: "Shurtan Gas Chemical Complex", page: "works", role: "Assistant technician", scene: "bearing",
       line: "Pump maintenance, turbine casing removal, valve tests. Installed compressor bearings on my own.",
-      links: [],
+      links: [["website", "https://sgcc.uz/"]],
+      cardSlides: [
+        { src: "assets/work-photos/shurtan-pipework.jpg", alt: "Storage vessels and overhead pipework at Shurtan Gas Chemical Complex" },
+        { src: "assets/work-photos/shurtan-towers.jpg", alt: "Processing towers at Shurtan Gas Chemical Complex" },
+      ],
       motto: "Spot the crack before it spreads.",
       text: ["One of Uzbekistan’s largest chemical enterprises.",
              "I assisted with pump maintenance and turbine casing removal, installed compressor bearings on my own, and checked pressure gauges during valve tests. Spotting surface cracks early and bringing the right tools during emergencies earned me the team’s appreciation."],

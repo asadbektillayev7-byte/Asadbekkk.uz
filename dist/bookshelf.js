@@ -18,7 +18,7 @@
     const thicknesses = [34, 28, 20, 37, 27, 38, 27, 31, 23, 34, 37, 32, 25, 31, 40];
     const supplied = window.SITE_CONTENT && window.SITE_CONTENT.books;
     const isSample = !Array.isArray(supplied) || supplied.length === 0;
-    const books = isSample ? swatches.map((colors, index) => ({
+    const mainBooks = isSample ? swatches.map((colors, index) => ({
       id: `sample-${index + 1}`,
       title: 'Title to add', author: 'Author to add', cover: '',
       spineColor: colors[0], ink: colors[1], height: heights[index],
@@ -35,6 +35,8 @@
       status: book.status === 'reading' ? 'reading' : 'finished',
       insights: typeof book.insights === 'string' ? book.insights : (book.notes || '')
     }));
+
+    mainBooks.sort((a, b) => Number(b.status === 'reading') - Number(a.status === 'reading'));
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const title = document.getElementById('book-title');
@@ -92,59 +94,79 @@
       return art;
     }
 
-    books.forEach((book, index) => {
-      const button = element('button', 'shelf-book');
-      button.type = 'button';
-      button.dataset.bookIndex = String(index);
-      button.dataset.bookId = book.id;
-      button.dataset.readingStatus = book.status;
-      button.style.setProperty('--book-color', book.spineColor);
-      button.style.setProperty('--book-ink', book.ink);
-      button.style.setProperty('--book-height', `${Math.max(63, Math.min(100, book.height))}%`);
-      if (Number.isFinite(book.coverAspect) && book.coverAspect > 0) {
-        const scale = Math.max(63, Math.min(100, book.height)) / 100 * book.coverAspect;
-        button.style.setProperty('--book-cover-width', `calc(var(--shelf-height) * ${scale})`);
-      }
-      button.style.setProperty('--book-thickness', `${Math.max(20, Math.min(60, book.thickness))}px`);
-      button.style.setProperty('--book-lean', `${index === 8 ? 2 : index === 12 ? -3 : 0}deg`);
-      button.setAttribute('aria-label', bookLabel(book, index, false));
-      button.title = book.sample ? `Sample book ${index + 1}` : book.title;
-      button.setAttribute('aria-pressed', 'false');
-      const volume = element('span', 'book-volume');
-      volume.setAttribute('aria-hidden', 'true');
-      const front = element('span', 'book-face book-front');
-      if (book.cover) {
-        const cover = document.createElement('img');
-        cover.src = book.cover;
-        cover.alt = '';
-        cover.loading = index === selectedIndex ? 'eager' : 'lazy';
-        cover.decoding = 'async';
-        cover.addEventListener('error', () => front.replaceChildren(placeholderArt(book, index)), { once: true });
-        front.append(cover);
-      } else front.append(placeholderArt(book, index));
-      const spine = element('span', 'book-face book-spine');
-      spine.append(element('span', 'book-spine-title', book.sample ? `BOOK ${String(index + 1).padStart(2, '0')}` : book.title), element('span', 'book-spine-number', book.sample ? 'COVER TO COME' : book.author));
-      volume.append(front, spine, element('span', 'book-face book-pages'), element('span', 'book-face book-top'));
-      button.append(volume);
-      button.addEventListener('click', event => {
-        if (wasDragging) { event.preventDefault(); return; }
-        if (index === selectedIndex) openBook(button);
-        else selectBook(index, false, true);
-      });
-      button.addEventListener('keydown', event => {
-        let targetIndex = null;
-        if (event.key === 'ArrowRight') targetIndex = (selectedIndex + 1) % books.length;
-        else if (event.key === 'ArrowLeft') targetIndex = (selectedIndex - 1 + books.length) % books.length;
-        else if (event.key === 'Home') targetIndex = 0;
-        else if (event.key === 'End') targetIndex = books.length - 1;
-        if (targetIndex !== null) {
-          event.preventDefault();
-          selectBook(targetIndex, true, true);
+    const moreBooks = window.SITE_CONTENT.moreBooks;
+    let books = mainBooks;
+    const switcher = element('button', 'shelf-switch');
+    switcher.type = 'button';
+    switcher.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32A18 18 0 0 1 33 8L30 2M33 8l-7 3"/><path d="M40 16a18 18 0 0 1-25 24l3 6M15 40l7-3"/></svg>';
+    function switchShelf() {
+      books = books === mainBooks ? moreBooks : mainBooks;
+      renderShelf();
+      selectBook(0, true, true);
+    }
+    switcher.addEventListener('click', () => { if (!wasDragging) switchShelf(); });
+    function renderShelf() {
+      const main = books === mainBooks;
+      switcher.title = main ? 'Swipe right or click for more books' : 'Return to the first shelf';
+      switcher.setAttribute('aria-label', switcher.title);
+      buttons.length = 0;
+      track.style.setProperty("--first-book-scale", books[0].height / 100);
+      track.replaceChildren(switcher);
+      books.forEach((book, index) => {
+        const button = element('button', 'shelf-book');
+        button.type = 'button';
+        button.dataset.bookIndex = String(index);
+        button.dataset.bookId = book.id;
+        button.dataset.readingStatus = book.status;
+        button.style.setProperty('--book-color', book.spineColor);
+        button.style.setProperty('--book-ink', book.ink);
+        button.style.setProperty('--book-height', `${Math.max(63, Math.min(100, book.height))}%`);
+        if (Number.isFinite(book.coverAspect) && book.coverAspect > 0) {
+          const scale = Math.max(63, Math.min(100, book.height)) / 100 * book.coverAspect;
+          button.style.setProperty('--book-cover-width', `calc(var(--shelf-height) * ${scale})`);
         }
+        button.style.setProperty('--book-thickness', `${Math.max(20, Math.min(60, book.thickness))}px`);
+        button.style.setProperty('--book-lean', `${index === 8 ? 2 : index === 12 ? -3 : 0}deg`);
+        button.setAttribute('aria-label', bookLabel(book, index, false));
+        button.title = book.sample ? `Sample book ${index + 1}` : book.title;
+        button.setAttribute('aria-pressed', 'false');
+        const volume = element('span', 'book-volume');
+        volume.setAttribute('aria-hidden', 'true');
+        const front = element('span', 'book-face book-front');
+        if (book.cover) {
+          const cover = document.createElement('img');
+          cover.src = book.cover;
+          cover.alt = '';
+          cover.loading = index === selectedIndex ? 'eager' : 'lazy';
+          cover.decoding = 'async';
+          cover.addEventListener('error', () => front.replaceChildren(placeholderArt(book, index)), { once: true });
+          front.append(cover);
+        } else front.append(placeholderArt(book, index));
+        const spine = element('span', 'book-face book-spine');
+        spine.append(element('span', 'book-spine-title', book.sample ? `BOOK ${String(index + 1).padStart(2, '0')}` : book.title), element('span', 'book-spine-number', book.sample ? 'COVER TO COME' : book.author));
+        volume.append(front, spine, element('span', 'book-face book-pages'), element('span', 'book-face book-top'));
+        button.append(volume);
+        button.addEventListener('click', event => {
+          if (wasDragging) { event.preventDefault(); return; }
+          if (index === selectedIndex) openBook(button);
+          else selectBook(index, false, true);
+        });
+        button.addEventListener('keydown', event => {
+          let targetIndex = null;
+          if (event.key === 'ArrowRight') targetIndex = (selectedIndex + 1) % books.length;
+          else if (event.key === 'ArrowLeft') targetIndex = (selectedIndex - 1 + books.length) % books.length;
+          else if (event.key === 'Home') targetIndex = 0;
+          else if (event.key === 'End') targetIndex = books.length - 1;
+          if (targetIndex !== null) {
+            event.preventDefault();
+            selectBook(targetIndex, true, true);
+          }
+        });
+        buttons.push(button);
+        track.append(button);
       });
-      buttons.push(button);
-      track.append(button);
-    });
+    }
+    renderShelf();
     shelf.replaceChildren(track);
     shelf.dataset.sample = String(isSample);
 
@@ -199,7 +221,7 @@
 
     shelf.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0) return;
-      pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      pointerStart = { fromSwitch: switcher.contains(event.target), x: event.clientX, y: event.clientY, id: event.pointerId };
       wasDragging = false;
     });
     shelf.addEventListener('pointermove', event => {
@@ -213,7 +235,8 @@
       const delta = event.clientX - pointerStart.x;
       const vertical = Math.abs(event.clientY - pointerStart.y);
       if (Math.abs(delta) > 35 && Math.abs(delta) > vertical * 1.25) {
-        selectBook((selectedIndex + (delta < 0 ? 1 : -1) + books.length) % books.length, false, true);
+        if (pointerStart.fromSwitch || (delta > 0 && selectedIndex === 0)) switchShelf();
+        else selectBook((selectedIndex + (delta < 0 ? 1 : -1) + books.length) % books.length, false, true);
       }
       pointerStart = null;
       window.setTimeout(() => { wasDragging = false; }, 0);

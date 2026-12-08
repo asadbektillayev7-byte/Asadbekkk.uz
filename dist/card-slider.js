@@ -40,6 +40,7 @@ window.cardSlider = function (host, slides, label) {
   const go = i => track.scrollTo({ left: Math.max(0, Math.min(items.length - 1, i)) * track.clientWidth, behavior: reduce ? "auto" : "smooth" });
   const setBtn = (v, playing) => {
     const b = v.parentNode.querySelector(".card-play");
+    if (!b) return; /* autoplay videos have a sound button instead */
     b.classList.toggle("is-playing", playing); b.setAttribute("aria-pressed", String(playing));
     b.setAttribute("aria-label", playing ? "Pause video" : "Play video");
   };
