@@ -78,16 +78,17 @@
     btn.setAttribute("aria-label", on ? "Mute song" : "Unmute song");
     btn.classList.toggle("is-on", on);
   }
+  let ctx = null;
   function connectBars() {
-    if (analyser) return;
+    if (analyser) { if (ctx && ctx.state !== "running") ctx.resume().catch(() => {}); return; }
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      const ctx = new Ctx();
+      ctx = new Ctx();
       const src = ctx.createMediaElementSource(audio);
       analyser = ctx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.7;
       freq = new Uint8Array(analyser.frequencyBinCount);
       src.connect(analyser); analyser.connect(ctx.destination);
-      ctx.resume();
+      ctx.resume().catch(() => {});
     } catch (e) {}
   }
   function setSound(on) {
@@ -101,11 +102,17 @@
   // the visitor first taps or clicks, so it turns on at that moment instead.
   // Once the visitor uses the speaker button, their choice wins.
   let chosen = false;
-  function onFirstGesture(event) {
-    removeEventListener("pointerdown", onFirstGesture, true);
-    removeEventListener("keydown", onFirstGesture, true);
-    if (chosen || !audio || btn.contains(event.target)) return;
-    setSound(true);
+  // Events that count as permission to play sound (a touch only counts once
+  // the finger lifts, so pointerdown alone is not enough on phones).
+  const GESTURES = ["pointerup", "touchend", "click", "keydown"];
+  function stopWaiting() { GESTURES.forEach((t) => removeEventListener(t, onGesture, true)); }
+  function onGesture(event) {
+    if (chosen || !audio) return stopWaiting();
+    if (btn.contains(event.target)) return;
+    connectBars();
+    audio.muted = false;
+    audio.play().then(() => { setBtn(true); stopWaiting(); })
+      .catch(() => { audio.muted = true; audio.play().catch(() => {}); });
   }
   function start(url) {
     audio = new Audio();
@@ -117,8 +124,7 @@
       audio.muted = true;
       audio.play().catch(() => {});
       setBtn(false);
-      addEventListener("pointerdown", onFirstGesture, true);
-      addEventListener("keydown", onFirstGesture, true);
+      GESTURES.forEach((t) => addEventListener(t, onGesture, true));
     });
   }
   btn.addEventListener("click", () => {
